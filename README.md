@@ -29,8 +29,26 @@ Commit your changes.
 ```bash
 git commit -m "Your message here"
 ```
+Stash changes in a dirty working directory.
+```bash
+git stash
+```
+Stash specific files in a dirty working directory.
+```bash
+git stash push -m "Your message here" <file>
+```
+Reapply stashed changes to your working directory.
+```bash
+git stash apply
+```
+Reapply the most recently stashed changes to your working directory.
+```bash
+git stash pop
+```
+
 
 ---
+
 
 Push your changes to the main branch of your repo.
 ```bash
