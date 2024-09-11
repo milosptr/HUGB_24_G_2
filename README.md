@@ -5,7 +5,7 @@
 To clone this repository, run the following command:
 ```bash
 cd existing_repo
-git remote add origin https://gitlab.com/milosptr/meet4real-group2.git
+git remote add origin https://gitlab.com/milosptr/HUGB_24_G_2.git
 git branch -M main
 git push -uf origin main
 ```
