@@ -1,9 +1,16 @@
+astroid==3.2.4
 blinker==1.8.2
 click==8.1.7
+dill==0.3.8
 Flask==3.0.3
 importlib_metadata==8.5.0
+isort==5.13.2
 itsdangerous==2.2.0
 Jinja2==3.1.4
 MarkupSafe==2.1.5
+mccabe==0.7.0
+platformdirs==4.3.2
+pylint==3.2.7
+tomlkit==0.13.2
 Werkzeug==3.0.4
 zipp==3.20.1
