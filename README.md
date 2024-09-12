@@ -111,7 +111,52 @@ For more information, take a look at the [Git cheat sheet](https://www.atlassian
 
 
 ## Python setup
-TODO: Add instructions for setting up Python environment
+
+
+
+
+# Instructions for Initializing a Flask Environment
+
+
+
+### 1. Create a Virtual Environment:
+Make sure you're in the root of the repository where the `requirements.txt`file is located
+```bash
+.
+└── meet4real-group2  <-- HERE
+    ├── README.md
+    ├── docs
+    ├── issue-creator.py
+    ├── plantuml.puml
+    ├── requirements.txt
+    ├── src
+    └── venv
+```
+```bash
+python -m venv venv
+```
+
+This should be done when the repository is cloned for the first time to prevent errors.
+
+### 2. Activate the Virtual Environment:
+
+- **On Windows:**
+  ```bash
+  venv\Scripts\activate
+  ```
+
+- **On macOS/Linux:**
+  ```bash
+  source venv/bin/activate
+  ```
+
+### 3. Install the Dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+
 
 
 ## Running the application
