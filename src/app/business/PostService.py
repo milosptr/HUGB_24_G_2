@@ -2,6 +2,10 @@ from src.app.business.DataService import DataService
 from src.app.models.Post import Post
 
 
+# TODO: There has to be a validation for the author and his privileges in the community (when user model is in)
+# TODO: There has to be a validation for the community existence (when community model is in)
+
+
 class PostService:
     """
     Service class for handling Post objects
@@ -46,14 +50,25 @@ class PostService:
                 return post
         return None
 
-
     @staticmethod
-    def update_post(post: Post):
-        pass
+    def update_post(id: str, post_data):
+        # Validate the post data
+        validate_post_data(post_data)
+
+        post = Post(
+            id=id,
+            title=post_data['title'],
+            content=post_data['content'],
+            community_id=post_data['community'],
+            author=post_data['author']
+        )
+
+        DataService.update(post)
+        return post
 
     @staticmethod
     def delete_post(post_id: str):
-        pass
+        return DataService.delete_by_id(Post, post_id)
 
 
 def validate_post_data(post_data) -> bool:
