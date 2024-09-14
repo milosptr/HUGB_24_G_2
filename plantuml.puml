@@ -1,0 +1,56 @@
+@startuml
+
+package "Product Backlog" {
+    package "User Profile" {
+        FR_1_1 : Register User
+        FR_1_2 : Login User
+        FR_1_3 : Create Profile
+        FR_1_4 : Edit Profile Details
+        FR_1_5 : Manage Friend and Group Lists
+        FR_1_6 : Manage User Tags
+        FR_1_7 : Secure Data Validation
+        FR_1_8 : Error Handling for User Creation
+        FR_1_9 : Set Minimum Tags for Matching
+    }
+    
+    package "Community" {
+        FR_3_1 : Create and Manage Communities
+        FR_3_2 : Search and Join Communities
+        FR_3_3 : Invite Users to Communities
+        FR_3_4 : Manage Community Settings
+        FR_3_5 : Create Group Events
+        FR_3_6 : RSVP to Events
+        FR_3_7 : Online and Offline Event Participation
+    }
+    
+    package "Matching" {
+        FR_4_1 : View and Match Profiles
+        FR_4_2 : Match Notifications
+        FR_4_3 : Start Chat After Matching
+        FR_4_4 : Match Based on Tags and Location
+        FR_4_5 : Limit Matches by Location
+        FR_4_6 : Manual Match Requests
+    }
+
+    package "Friend Requests" {
+        FR_4_7 : Send Friend Requests
+        FR_4_8 : Manage Friend List
+        FR_4_9 : Block or Remove Friends
+    }
+    
+    package "Anonymous Browsing" {
+        FR_5_1 : Browse Communities Anonymously
+        FR_5_2 : View Content Without Interaction
+        FR_5_3 : Prompt Anonymous Users to Sign Up
+    }
+
+    package "Chat System" {
+        FR_6_1 : Group Chat
+        FR_6_2 : Private Messages
+        FR_6_3 : Moderators Manage Chat Content
+        FR_6_4 : Chat with Matched Users
+        FR_6_5 : One-on-One Chat
+    }
+}
+
+@enduml
