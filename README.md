@@ -111,19 +111,39 @@ For more information, take a look at the [Git cheat sheet](https://www.atlassian
 
 ---
 ## Python setup
+Make sure you're in the root of the repository where the `requirements.txt`file is located
+```bash
+.
+└── meet4real-group2  <-- HERE
+    ├── README.md
+    ├── docs
+    ├── issue-creator.py
+    ├── plantuml.puml
+    ├── requirements.txt
+    ├── src
+    └── venv
+```
+
 If you don't have a virtual environment, you can create one by running the following command.
 ```bash
 python3 -m venv venv
 ```
+
+Then you need to activate the virtual environment.
+- **On Windows:**
+  ```bash
+  venv\Scripts\activate
+  ```
+
+- **On macOS/Linux:**
+  ```bash
+  source venv/bin/activate
+  ```
+
 Install all the required packages.
 ```bash
 pip install -r requirements.txt
 ```
-Then you need to activate the virtual environment.
-```bash
-source venv/bin/activate
-```
----
 ## Running the application
 TODO: Add instructions for running the application
 
