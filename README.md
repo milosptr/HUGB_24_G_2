@@ -109,14 +109,37 @@ git commit --amend
 --- 
 For more information, take a look at the [Git cheat sheet](https://www.atlassian.com/git/tutorials/atlassian-git-cheatsheet).
 
-
+---
 ## Python setup
-TODO: Add instructions for setting up Python environment
-
-
+If you don't have a virtual environment, you can create one by running the following command.
+```bash
+python3 -m venv venv
+```
+Install all the required packages.
+```bash
+pip install -r requirements.txt
+```
+Then you need to activate the virtual environment.
+```bash
+source venv/bin/activate
+```
+---
 ## Running the application
 TODO: Add instructions for running the application
 
-
+---
 ## Running the tests
-TODO: Add instructions for running the tests
+>⚠️ If you don't have a virtual environment, read the Python setup section for instructions on how to create one. ⚠️
+
+Then you can run the tests.
+```bash
+python3 -m unittest discover -v
+```
+Checking the coverage of the tests.
+```bash
+pytest --cov=src src/tests/
+```
+🚨 To check which lines are not covered by tests, you can run the following command.
+```bash
+pytest --cov=src --cov-report term-missing src/tests/
+```

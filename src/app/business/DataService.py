@@ -4,13 +4,17 @@ import os
 
 class DataService:
     """
-    Service class for saving and loading model instances to and from CSV files
+    Since we are mostly focused on business logic:
+    - This service basically mocks a database by saving, updating, loading and deleting data from CSV files
+    - It also mocks data layer operations like creating, updating, and deleting data
+
+    This class shouldn't be covered by tests because it's just a mock data layer.
     """
     data_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data')
     data_folder = os.path.abspath(data_folder)  # Make it an absolute path
 
     @classmethod
-    def save(cls, model_instance):
+    def save(cls, model_instance):  # pragma: no cover
         """Save a model instance to a CSV file based on the model's class name."""
         model_name = model_instance.__class__.__name__.lower()
         file_path = os.path.join(cls.data_folder, f'{model_name}.csv')
@@ -33,7 +37,7 @@ class DataService:
             writer.writerow(model_data)
 
     @classmethod
-    def load(cls, model_class):
+    def load(cls, model_class):  # pragma: no cover
         """Load all instances of a model from a CSV file."""
         model_name = model_class.__name__.lower()
         file_path = os.path.join(cls.data_folder, f'{model_name}.csv')
@@ -52,7 +56,7 @@ class DataService:
         return instances
 
     @classmethod
-    def update(cls, model_instance):
+    def update(cls, model_instance):  # pragma: no cover
         """Update a model instance in the CSV file based on its ID."""
         model_name = model_instance.__class__.__name__.lower()
         file_path = os.path.join(cls.data_folder, f'{model_name}.csv')
@@ -69,7 +73,7 @@ class DataService:
 
         # Check if 'id' field exists
         if 'id' not in fieldnames:
-            raise KeyError("Post not found")
+            return False
 
         # Update the row with matching ID
         id_str = str(model_instance.id)
@@ -85,7 +89,7 @@ class DataService:
 
         if not updated:
             # No matching ID found
-            raise KeyError("Post not found")
+            return False
 
         # Write back all the rows
         with open(file_path, mode='w', newline='') as file:
@@ -96,7 +100,7 @@ class DataService:
         return True
 
     @classmethod
-    def delete_by_id(cls, model_class, id: str):
+    def delete_by_id(cls, model_class, id: str):  # pragma: no cover
         """Delete a model instance from the CSV file by ID."""
         model_name = model_class.__name__.lower()
         file_path = os.path.join(cls.data_folder, f'{model_name}.csv')
@@ -121,7 +125,7 @@ class DataService:
         # Check if any row was deleted
         if len(new_rows) == len(rows):
             # No matching ID found
-            return False  # Or raise an exception
+            return False
 
         # Write back the remaining rows
         with open(file_path, mode='w', newline='') as file:

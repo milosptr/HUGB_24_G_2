@@ -1,4 +1,5 @@
 from src.app.business.DataService import DataService
+from src.app.exceptions.PostNotFoundException import PostNotFoundException
 from src.app.models.Post import Post
 
 
@@ -48,7 +49,7 @@ class PostService:
         for post in posts:
             if str(post.id) == str(post_id) and str(post.community_id) == str(community_id):
                 return post
-        return None
+        raise PostNotFoundException
 
     @staticmethod
     def update_post(id: str, post_data):
@@ -63,12 +64,15 @@ class PostService:
             author=post_data['author']
         )
 
-        DataService.update(post)
-        return post
+        if DataService.update(post):
+            return post
+        raise PostNotFoundException
 
     @staticmethod
     def delete_post(post_id: str):
-        return DataService.delete_by_id(Post, post_id)
+        if DataService.delete_by_id(Post, post_id):
+            return True
+        raise PostNotFoundException
 
 
 def validate_post_data(post_data) -> bool:
@@ -81,8 +85,6 @@ def validate_post_data(post_data) -> bool:
         raise ValueError('Title is required')
     if 'content' not in post_data:
         raise ValueError('Content is required')
-    if 'community' not in post_data:
-        raise ValueError('Community is required')
     if 'author' not in post_data:
         raise ValueError('Author is required')
     return True

@@ -1,6 +1,6 @@
 import unittest
 import uuid
-from base_test import BaseTest
+from src.tests.base_test import BaseTest
 
 
 class TestPostService(BaseTest):
@@ -19,7 +19,7 @@ class TestPostService(BaseTest):
         self.assertEqual(response.status_code, 201)
         self.assertIn('Post created successfully', response.get_data(as_text=True))
 
-    def test_create_post_missing_title(self):
+    def test_create_post_missing_fields(self):
         # Post data with missing title
         post_data = {
             'content': 'This post has no title',
@@ -32,6 +32,32 @@ class TestPostService(BaseTest):
         # Assert that a validation error occurs
         self.assertEqual(response.status_code, 400)
         self.assertIn('Title is required', response.get_data(as_text=True))
+
+        # Post data with missing content
+        post_data = {
+            'title': 'This post has no content',
+            'author': 1
+        }
+
+        # Send a POST request to the endpoint
+        response = self.create_post(1, post_data)
+
+        # Assert that a validation error occurs
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Content is required', response.get_data(as_text=True))
+
+        # Post data with missing author
+        post_data = {
+            'title': 'This post has no author',
+            'content': 'This post has no author'
+        }
+
+        # Send a POST request to the endpoint
+        response = self.create_post(1, post_data)
+
+        # Assert that a validation error occurs
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Author is required', response.get_data(as_text=True))
 
     def test_get_post_success(self):
         # Create the post to be retrieved
@@ -91,7 +117,7 @@ class TestPostService(BaseTest):
         self.assertIn('Post updated successfully', response.get_data(as_text=True))
         self.assertIn('Updated Test Post', response.get_data(as_text=True))
 
-    def test_update_post_missing_title(self):
+    def test_update_post_missing_fields(self):
         # Create the post to be updated
         post_data = {
             'title': 'My Test Post',
@@ -118,6 +144,32 @@ class TestPostService(BaseTest):
         # Assert that a validation error occurs
         self.assertEqual(response.status_code, 400)
         self.assertIn('Title is required', response.get_data(as_text=True))
+
+        # New data for the post with missing content
+        new_post_data = {
+            'title': 'Updated Test Post',
+            'author': 1
+        }
+
+        # Send a PUT request to the endpoint
+        response = self.app.put(f'/api/community/1/post/{post_id}', json=new_post_data)
+
+        # Assert that a validation error occurs
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Content is required', response.get_data(as_text=True))
+
+        # New data for the post with missing author
+        new_post_data = {
+            'title': 'Updated Test Post',
+            'content': 'This is the updated content for the test post'
+        }
+
+        # Send a PUT request to the endpoint
+        response = self.app.put(f'/api/community/1/post/{post_id}', json=new_post_data)
+
+        # Assert that a validation error occurs
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Author is required', response.get_data(as_text=True))
 
     def test_update_post_not_found(self):
         # Send a PUT request for a non-existent post
@@ -160,7 +212,3 @@ class TestPostService(BaseTest):
         # Assert that the post was not found
         self.assertEqual(response.status_code, 404)
         self.assertIn('Post not found', response.get_data(as_text=True))
-
-
-if __name__ == '__main__':
-    unittest.main()
