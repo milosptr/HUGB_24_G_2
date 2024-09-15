@@ -50,7 +50,7 @@ class CommentService:
         :param comment_id: str ID
         :return: Comment object
         """
-        # Get the post from the "database"
+        # Get the comments from the "database"
         comments = DataService.load(Comment)
         for comment in comments:
             if str(comment.id) == str(comment_id):

@@ -39,3 +39,11 @@ class Comment:
             'replies': [reply.to_json() for reply in replies],
             'created_at': self.created_at
         }
+
+    def get_likes(self) -> list:
+        """
+        Get all likes for the comment
+        :return: list of Like objects
+        """
+        from src.app.business.LikeService import LikeService
+        return LikeService.get_comment_likes(self.id)

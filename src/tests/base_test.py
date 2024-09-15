@@ -25,3 +25,33 @@ class BaseTest(unittest.TestCase):
         :return: created comment response
         """
         return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment', json=comment_data)
+
+    def create_like(self, community_id: str, post_id: str or None, comment_id: str or None, user_id: str):
+        """
+        Helper method to create a like
+        :param community_id: str ID of the community
+        :param post_id: str ID of the post
+        :param comment_id: str ID of the comment
+        :param user_id: str ID of the user
+        :return: created like response
+        """
+        if post_id:
+            return self.app.post(f'/api/community/{community_id}/post/{post_id}/like', json={'user_id': user_id})
+        if comment_id:
+            return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment/{comment_id}/like', json={'user_id': user_id})
+        return None
+
+    def remove_like(self, community_id: str, post_id: str or None, comment_id: str or None, user_id: str):
+        """
+        Helper method to remove a like
+        :param community_id: str ID of the community
+        :param post_id: str ID of the post
+        :param comment_id: str ID of the comment
+        :param user_id: str ID of the user
+        :return: removed like response
+        """
+        if post_id:
+            return self.app.post(f'/api/community/{community_id}/post/{post_id}/unlike', json={'user_id': user_id})
+        if comment_id:
+            return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment/{comment_id}/unlike', json={'user_id': user_id})
+        return None
