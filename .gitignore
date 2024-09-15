@@ -6,4 +6,5 @@ venv
 __pycache__
 .*_BAK
 *_BAK
-
+__pycache__/
+.DS_Store
