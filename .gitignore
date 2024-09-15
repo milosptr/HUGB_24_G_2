@@ -3,3 +3,7 @@
 .venv
 venv
 /.coverage
+__pycache__
+.*_BAK
+*_BAK
+
