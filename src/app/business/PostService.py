@@ -1,5 +1,10 @@
 from src.app.business.DataService import DataService
+from src.app.exceptions.PostNotFoundException import PostNotFoundException
 from src.app.models.Post import Post
+
+
+# TODO: There has to be a validation for the author and his privileges in the community (when user model is in)
+# TODO: There has to be a validation for the community existence (when community model is in)
 
 
 class PostService:
@@ -44,16 +49,30 @@ class PostService:
         for post in posts:
             if str(post.id) == str(post_id) and str(post.community_id) == str(community_id):
                 return post
-        return None
-
+        raise PostNotFoundException
 
     @staticmethod
-    def update_post(post: Post):
-        pass
+    def update_post(id: str, post_data):
+        # Validate the post data
+        validate_post_data(post_data)
+
+        post = Post(
+            id=id,
+            title=post_data['title'],
+            content=post_data['content'],
+            community_id=post_data['community'],
+            author=post_data['author']
+        )
+
+        if DataService.update(post):
+            return post
+        raise PostNotFoundException
 
     @staticmethod
     def delete_post(post_id: str):
-        pass
+        if DataService.delete_by_id(Post, post_id):
+            return True
+        raise PostNotFoundException
 
 
 def validate_post_data(post_data) -> bool:
@@ -66,8 +85,6 @@ def validate_post_data(post_data) -> bool:
         raise ValueError('Title is required')
     if 'content' not in post_data:
         raise ValueError('Content is required')
-    if 'community' not in post_data:
-        raise ValueError('Community is required')
     if 'author' not in post_data:
         raise ValueError('Author is required')
     return True

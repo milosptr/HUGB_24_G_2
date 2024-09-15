@@ -44,3 +44,11 @@ class Post:
             'created_at': self.created_at,
             'updated_at': self.updated_at
         }
+
+    def get_comments(self) -> list:
+        """
+        Get all comments for the post
+        :return: list of Comment objects
+        """
+        from src.app.business.CommentService import CommentService
+        return CommentService.get_comments_by_post_id(self.id)
