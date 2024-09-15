@@ -176,9 +176,8 @@ def unlike_comment(community_id: str, post_id: str, comment_id: str):
         return jsonify({'error': 'Like not found'}), 404
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
-
-
 # endregion
+
 
 if __name__ == '__main__':  # pragma: no cover.
     app.run(debug=True)
