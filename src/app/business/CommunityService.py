@@ -21,10 +21,8 @@ class CommunityService:
         # Create a new community object
         community = Community(
             id=None,
-            title=community_data['title'],
-            content=community_data['content'],
-            community_id=community_data['community'],
-            author=community_data['author']
+            name=community_data['name']
+
         )
 
         # Save the community object to the "database"
@@ -32,7 +30,7 @@ class CommunityService:
         return community
 
     @staticmethod
-    def get_community_by_id(community_id: str, community_id: str) -> Community or None:
+    def get_community_by_id(community_id: str) -> Community or None:
         """
         Get a community by its ID and community ID
         :param community_id: string ID of the community
@@ -62,12 +60,6 @@ def validate_community_data(community_data) -> bool:
     :param community_data: dict that should contain 'title', 'content', 'community', and 'author'
     :return: True if the data is valid (raises an exception if not)
     """
-    if 'title' not in community_data:
-        raise ValueError('Title is required')
-    if 'content' not in community_data:
-        raise ValueError('Content is required')
-    if 'community' not in community_data:
-        raise ValueError('Community is required')
-    if 'author' not in community_data:
-        raise ValueError('Author is required')
+    if 'name' not in community_data:
+        raise ValueError('Name is required')
     return True

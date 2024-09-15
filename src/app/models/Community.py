@@ -1,5 +1,6 @@
 import uuid
 import datetime
+import json
 
 class Community:
     """
@@ -23,7 +24,7 @@ class Community:
         List of posts in the community.
     """
 
-    def __init__(self, name, description, tags, admins=None, members=None, posts=None):
+    def __init__(self,id: str or None, name, description=None, tags=None, admins=None, members=None, posts=None):
         """
         Constructs all the necessary attributes for the community object and assigns a unique identifier.
 
@@ -42,10 +43,10 @@ class Community:
         posts : list, optional
             List of posts in the community (default is None).
         """
-        self.uid = str(uuid.uuid4())
+        self.id = id if id is not None else str(uuid.uuid4())
         self.name = name
-        self.description = description
-        self.tags = tags
+        self.description = description if description is not None else ''
+        self.tags = tags if tags is not None else []
         self.posts = posts if posts is not None else []
         self.members = members if members is not None else []
         self.admins = admins if admins is not None else []
@@ -61,7 +62,7 @@ class Community:
             A dictionary representation of the community object.
         """
         return {
-            'uid': self.uid,
+            'id': self.id,
             'name': self.name,
             'description': self.description,
             'tags': self.tags,
@@ -70,3 +71,14 @@ class Community:
             'admins': self.admins,
             'created_at': self.created_at
         }
+    
+    def to_json(self):
+        """
+        Converts the community object to a JSON string.
+
+        Returns:
+        --------
+        str
+            A JSON string representation of the community object.
+        """
+        return json.dumps(self.to_dict())

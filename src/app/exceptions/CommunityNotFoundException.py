@@ -1,0 +1,3 @@
+
+class CommunityNotFoundException(Exception):
+    pass

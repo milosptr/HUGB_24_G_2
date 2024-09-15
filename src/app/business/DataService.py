@@ -1,3 +1,4 @@
+
 import csv
 import os
 
@@ -134,3 +135,31 @@ class DataService:
             writer.writerows(new_rows)
 
         return True
+    
+    @classmethod
+    def exists(cls, model_class, **criteria):
+        """
+        Check if a model instance exists based on given criteria.
+
+        Args:
+            model_class (type): The class of the model to check.
+            **criteria: Arbitrary keyword arguments representing field names and their expected values.
+
+        Returns:
+            bool: True if an instance matching the criteria exists, False otherwise.
+        """
+        model_name = model_class.__name__.lower()
+        file_path = os.path.join(cls.data_folder, f'{model_name}.csv')
+
+        if not os.path.exists(file_path):
+            return False  # No data file exists, so the instance doesn't exist
+
+        with open(file_path, mode='r', newline='') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                if all(row.get(field) == str(value) for field, value in criteria.items()):
+                    return True  # Found a matching instance
+
+        return False  # No matching instance found
+    
+

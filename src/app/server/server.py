@@ -1,6 +1,6 @@
 from src.app.business.CommentService import CommentService
 from src.app.business.PostService import PostService
-
+from src.app.business.CommunityService import CommunityService
 from flask import Flask, jsonify, request
 
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
@@ -9,6 +9,8 @@ from src.app.exceptions.PostNotFoundException import PostNotFoundException
 # This is our Flask application. In this project, we will keep this file relatively empty
 #  and move logic to the interface class or other classes
 app = Flask(__name__)
+
+
 
 
 # region Post Endpoints
@@ -98,6 +100,15 @@ def delete_comment(cid: str, pid: str, id: str):
         return jsonify({'message': 'Comment deleted successfully'}), 200
     except CommentNotFoundException:
         return jsonify({'error': 'Comment not found'}), 404
+    
+@app.route('/api/community/create', methods=['POST'])
+def create_community():
+    try:
+        community_data = request.json
+        community = CommunityService.create_community(community_data)
+        return jsonify({'message': 'Community created successfully', 'community': community.to_json()}), 201
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
 
 # endregion
 

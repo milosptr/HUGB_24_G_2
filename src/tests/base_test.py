@@ -25,3 +25,11 @@ class BaseTest(unittest.TestCase):
         :return: created comment response
         """
         return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment', json=comment_data)
+
+    def create_community(self, community_data):
+        """
+        Helper method to create a community
+        :param community_data: request data for the community
+        :return: created community response
+        """
+        return self.app.post('/api/community/create', json=community_data)
