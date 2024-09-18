@@ -15,3 +15,13 @@ class BaseTest(unittest.TestCase):
         :return: created post response
         """
         return self.app.post(f'/api/community/{community_id}/post', json=post_data)
+
+    def create_comment(self, community_id, post_id, comment_data):
+        """
+        Helper method to create a comment
+        :param community_id: str ID of the community
+        :param post_id: str ID of the post
+        :param comment_data: request data for the comment
+        :return: created comment response
+        """
+        return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment', json=comment_data)

@@ -109,17 +109,8 @@ git commit --amend
 --- 
 For more information, take a look at the [Git cheat sheet](https://www.atlassian.com/git/tutorials/atlassian-git-cheatsheet).
 
-
+---
 ## Python setup
-
-
-
-
-# Instructions for Initializing a Flask Environment
-
-
-
-### 1. Create a Virtual Environment:
 Make sure you're in the root of the repository where the `requirements.txt`file is located
 ```bash
 .
@@ -132,14 +123,13 @@ Make sure you're in the root of the repository where the `requirements.txt`file 
     ├── src
     └── venv
 ```
+
+If you don't have a virtual environment, you can create one by running the following command.
 ```bash
-python -m venv venv
+python3 -m venv venv
 ```
 
-This should be done when the repository is cloned for the first time to prevent errors.
-
-### 2. Activate the Virtual Environment:
-
+Then you need to activate the virtual environment.
 - **On Windows:**
   ```bash
   venv\Scripts\activate
@@ -150,18 +140,26 @@ This should be done when the repository is cloned for the first time to prevent 
   source venv/bin/activate
   ```
 
-### 3. Install the Dependencies:
-
+Install all the required packages.
 ```bash
 pip install -r requirements.txt
 ```
-
-
-
-
 ## Running the application
 TODO: Add instructions for running the application
 
-
+---
 ## Running the tests
-TODO: Add instructions for running the tests
+>⚠️ If you don't have a virtual environment, read the Python setup section for instructions on how to create one. ⚠️
+
+Then you can run the tests.
+```bash
+python3 -m unittest discover -v
+```
+Checking the coverage of the tests.
+```bash
+pytest --cov=src src/tests/
+```
+🚨 To check which lines are not covered by tests, you can run the following command.
+```bash
+pytest --cov=src --cov-report term-missing src/tests/
+```
