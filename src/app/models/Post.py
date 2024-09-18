@@ -52,3 +52,11 @@ class Post:
         """
         from src.app.business.CommentService import CommentService
         return CommentService.get_comments_by_post_id(self.id)
+
+    def get_likes(self) -> list:
+        """
+        Get all likes for the post
+        :return: list of Like objects
+        """
+        from src.app.business.LikeService import LikeService
+        return LikeService.get_post_likes(self.id)

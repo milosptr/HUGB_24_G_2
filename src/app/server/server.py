@@ -1,9 +1,11 @@
 from src.app.business.CommentService import CommentService
+from src.app.business.LikeService import LikeService
 from src.app.business.PostService import PostService
 
 from flask import Flask, jsonify, request
 
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
+from src.app.exceptions.LikeNotFountException import LikeNotFoundException
 from src.app.exceptions.PostNotFoundException import PostNotFoundException
 
 # This is our Flask application. In this project, we will keep this file relatively empty
@@ -12,33 +14,33 @@ app = Flask(__name__)
 
 
 # region Post Endpoints
-@app.route('/api/community/<cid>/post/<id>', methods=['GET'])
-def get_post(cid: str, id: str):
+@app.route('/api/community/<community_id>/post/<post_id>', methods=['GET'])
+def get_post(community_id: str, post_id: str):
     try:
-        post = PostService.get_post_by_id(cid, id)
+        post = PostService.get_post_by_id(community_id, post_id)
         return post.to_json(), 200
     except PostNotFoundException:
         return jsonify({'error': 'Post not found'}), 404
 
 
-@app.route('/api/community/<id>/post', methods=['POST'])
-def create_post(id: str):
+@app.route('/api/community/<community_id>/post', methods=['POST'])
+def create_post(community_id: str):
     try:
         post_data = request.json
-        post_data['community'] = id
+        post_data['community'] = community_id
         post = PostService.create_post(post_data)
         return jsonify({'message': 'Post created successfully', 'post': post.to_json()}), 201
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
 
 
-@app.route('/api/community/<cid>/post/<id>', methods=['PUT'])
-def update_post(cid: str, id: str):
+@app.route('/api/community/<community_id>/post/<post_id>', methods=['PUT'])
+def update_post(community_id: str, post_id: str):
     try:
         post_data = request.json
-        post_data['id'] = id
-        post_data['community'] = cid
-        post = PostService.update_post(id, post_data)
+        post_data['id'] = post_id
+        post_data['community'] = community_id
+        post = PostService.update_post(post_id, post_data)
         return jsonify({'message': 'Post updated successfully', 'post': post.to_json()}), 200
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
@@ -46,28 +48,31 @@ def update_post(cid: str, id: str):
         return jsonify({'error': 'Post not found'}), 404
 
 
-@app.route('/api/community/<cid>/post/<id>', methods=['DELETE'])
-def delete_post(cid: str, id: str):
+@app.route('/api/community/<community_id>/post/<post_id>', methods=['DELETE'])
+def delete_post(community_id: str, post_id: str):
     try:
-        PostService.delete_post(id)
+        PostService.delete_post(post_id)
         return jsonify({'message': 'Post deleted successfully'}), 200
     except PostNotFoundException:
         return jsonify({'error': 'Post not found'}), 404
+
+
 # endregion
 
 # region Comment Endpoints
-@app.route('/api/community/<cid>/post/<pid>/comments', methods=['GET'])
-def get_post_comments(cid: str, pid: str):
+@app.route('/api/community/<community_id>/post/<post_id>/comments', methods=['GET'])
+def get_post_comments(community_id: str, post_id: str):
     try:
-        post = PostService.get_post_by_id(cid, pid)
+        post = PostService.get_post_by_id(community_id, post_id)
         comments = post.get_comments()
         comments_json = [comment.to_json() for comment in comments]
         return jsonify({'comments': comments_json}), 200
     except PostNotFoundException:
         return jsonify({'error': 'Post not found'}), 404
 
-@app.route('/api/community/<cid>/post/<pid>/comment/<id>', methods=['GET'])
-def get_comment_by_id(cid: str, pid: str, id: str):
+
+@app.route('/api/community/<community_id>/post/<post_id>/comment/<id>', methods=['GET'])
+def get_comment_by_id(community_id: str, post_id: str, id: str):
     try:
         comment = CommentService.get_comment_by_id(id)
         return comment.to_json(), 200
@@ -75,12 +80,12 @@ def get_comment_by_id(cid: str, pid: str, id: str):
         return jsonify({'error': 'Comment not found'}), 404
 
 
-@app.route('/api/community/<cid>/post/<id>/comment', methods=['POST'])
-def create_comment(cid: str, id: str):
+@app.route('/api/community/<community_id>/post/<post_id>/comment', methods=['POST'])
+def create_comment(community_id: str, post_id: str):
     try:
         comment_data = request.json
-        comment_data['post_id'] = id
-        comment_data['community_id'] = cid
+        comment_data['post_id'] = post_id
+        comment_data['community_id'] = community_id
         comment = CommentService.create_comment(comment_data)
         return jsonify({'message': 'Comment created successfully', 'comment': comment.to_json()}), 201
     except PostNotFoundException:
@@ -91,14 +96,86 @@ def create_comment(cid: str, id: str):
         return jsonify({'error': str(e)}), 400
 
 
-@app.route('/api/community/<cid>/post/<pid>/comment/<id>', methods=['DELETE'])
-def delete_comment(cid: str, pid: str, id: str):
+@app.route('/api/community/<community_id>/post/<post_id>/comment/<id>', methods=['DELETE'])
+def delete_comment(community_id: str, post_id: str, id: str):
     try:
         CommentService.delete_comment(id)
         return jsonify({'message': 'Comment deleted successfully'}), 200
     except CommentNotFoundException:
         return jsonify({'error': 'Comment not found'}), 404
 
+
+# endregion
+
+# region Like Endpoints
+@app.route('/api/community/<community_id>/post/<post_id>/likes', methods=['GET'])
+def get_post_likes(community_id: str, post_id: str):
+    try:
+        post = PostService.get_post_by_id(community_id, post_id)
+        likes = post.get_likes()
+        likes_json = [like.to_json() for like in likes]
+        return jsonify({'likes': likes_json}), 200
+    except PostNotFoundException:
+        return jsonify({'error': 'Post not found'}), 404
+
+
+@app.route('/api/community/<community_id>/post/<post_id>/comment/<comment_id>/likes', methods=['GET'])
+def get_comment_likes(community_id: str, post_id: str, comment_id: str):
+    try:
+        comment = CommentService.get_comment_by_id(comment_id)
+        likes = comment.get_likes()
+        likes_json = [like.to_json() for like in likes]
+        return jsonify({'likes': likes_json}), 200
+    except CommentNotFoundException:
+        return jsonify({'error': 'Comment not found'}), 404
+
+
+@app.route('/api/community/<community_id>/post/<post_id>/like', methods=['POST'])
+def like_post(community_id: str, post_id: str):
+    try:
+        data = request.json
+        LikeService.like_post(community_id, post_id, data['user_id'])
+        return jsonify({'message': 'Post liked successfully'}), 200
+    except PostNotFoundException:
+        return jsonify({'error': 'Post not found'}), 404
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/community/<community_id>/post/<post_id>/unlike', methods=['POST'])
+def unlike_post(community_id: str, post_id: str):
+    try:
+        data = request.json
+        LikeService.unlike_post(community_id, post_id, data['user_id'])
+        return jsonify({'message': 'Post unliked successfully'}), 200
+    except LikeNotFoundException:
+        return jsonify({'error': 'Like not found'}), 404
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/community/<community_id>/post/<post_id>/comment/<comment_id>/like', methods=['POST'])
+def like_comment(community_id: str, post_id: str, comment_id: str):
+    try:
+        data = request.json
+        LikeService.like_comment(comment_id, data['user_id'])
+        return jsonify({'message': 'Comment liked successfully'}), 200
+    except CommentNotFoundException:
+        return jsonify({'error': 'Comment not found'}), 404
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/community/<community_id>/post/<post_id>/comment/<comment_id>/unlike', methods=['POST'])
+def unlike_comment(community_id: str, post_id: str, comment_id: str):
+    try:
+        data = request.json
+        LikeService.unlike_comment(comment_id, data['user_id'])
+        return jsonify({'message': 'Comment unliked successfully'}), 200
+    except LikeNotFoundException:
+        return jsonify({'error': 'Like not found'}), 404
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
 # endregion
 
 
