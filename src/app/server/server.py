@@ -111,10 +111,10 @@ def create_community():
     except CommunityAlreadyExistsException:
         return jsonify({'error': 'Community already exists'}), 400
     
-@app.route('/api/community/<id>', methods=['GET'])
-def get_community_by_id(id: str):
+@app.route('/api/community/<community_id>', methods=['GET'])
+def get_community_by_id(community_id: str):
     try:
-        community = CommunityService.get_community_by_id(id)
+        community = CommunityService.get_community_by_id(community_id)
         return community.to_json(), 200
     except CommunityNotFoundException:
         return jsonify({'error': 'Community not found'}), 404
@@ -124,7 +124,7 @@ def update_community(community_id: str):
 
     try:
         community_data = request.json
-        community_data['id'] = community_id
+        community_data['id'] = community_id # community_data['id'] is a string that should not be changed
         community = CommunityService.update_community(community_id,community_data)
         return jsonify({'message': 'Community updated successfully', 'community': community.to_json()}), 200
     except CommunityNotFoundException:
