@@ -10,7 +10,7 @@ class Comment:
         self.post_id = post_id
         self.reply_to = reply_to
         self.created_at = created_at if created_at is not None else datetime.now()
-
+        
     @classmethod
     def init_from_data(cls, data: dict):
         """
