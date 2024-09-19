@@ -26,6 +26,15 @@ class BaseTest(unittest.TestCase):
         """
         return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment', json=comment_data)
 
+
+    def create_community(self, community_data):
+        """
+        Helper method to create a community
+        :param community_data: request data for the community
+        :return: created community response
+        """
+        return self.app.post('/api/community/create', json=community_data)
+
     def create_like(self, community_id: str, post_id: str or None, comment_id: str or None, user_id: str):
         """
         Helper method to create a like
@@ -55,3 +64,4 @@ class BaseTest(unittest.TestCase):
         if comment_id:
             return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment/{comment_id}/unlike', json={'user_id': user_id})
         return None
+

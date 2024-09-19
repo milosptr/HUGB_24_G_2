@@ -1,0 +1,2 @@
+class CommunityAlreadyExistsException(Exception):
+    pass

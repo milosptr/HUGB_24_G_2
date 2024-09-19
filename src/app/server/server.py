@@ -1,16 +1,20 @@
 from src.app.business.CommentService import CommentService
 from src.app.business.LikeService import LikeService
 from src.app.business.PostService import PostService
-
+from src.app.business.CommunityService import CommunityService
 from flask import Flask, jsonify, request
 
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
 from src.app.exceptions.LikeNotFountException import LikeNotFoundException
 from src.app.exceptions.PostNotFoundException import PostNotFoundException
-
+from src.app.exceptions.CommunityAlreadyExistsException import CommunityAlreadyExistsException
+from src.app.exceptions.CommunityNotFoundException import CommunityNotFoundException
 # This is our Flask application. In this project, we will keep this file relatively empty
 #  and move logic to the interface class or other classes
+
 app = Flask(__name__)
+
+
 
 
 # region Post Endpoints
@@ -103,6 +107,35 @@ def delete_comment(community_id: str, post_id: str, id: str):
         return jsonify({'message': 'Comment deleted successfully'}), 200
     except CommentNotFoundException:
         return jsonify({'error': 'Comment not found'}), 404
+    
+@app.route('/api/community/create', methods=['POST'])
+def create_community(): 
+    try:
+        community_data = request.json
+        community = CommunityService.create_community(community_data)
+        return jsonify({'message': 'Community created successfully', 'community': community.to_json()}), 201
+    except CommunityAlreadyExistsException:
+        return jsonify({'error': 'Community already exists'}), 400
+    
+@app.route('/api/community/<community_id>', methods=['GET'])
+def get_community_by_id(community_id: str):
+    try:
+        community = CommunityService.get_community_by_id(community_id)
+        return community.to_json(), 200
+    except CommunityNotFoundException:
+        return jsonify({'error': 'Community not found'}), 404
+
+
+@app.route('/api/community/<community_id>', methods=['PUT'])
+def update_community(community_id: str):
+
+    try:
+        community_data = request.json
+        community_data['id'] = community_id # community_data['id'] is a string that should not be changed
+        community = CommunityService.update_community(community_id,community_data)
+        return jsonify({'message': 'Community updated successfully', 'community': community.to_json()}), 200
+    except CommunityNotFoundException:
+        return jsonify({'error': 'Community not found'}), 404
 
 
 # endregion
@@ -176,6 +209,7 @@ def unlike_comment(community_id: str, post_id: str, comment_id: str):
         return jsonify({'error': 'Like not found'}), 404
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
+
 # endregion
 
 

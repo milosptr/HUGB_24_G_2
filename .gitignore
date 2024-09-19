@@ -2,4 +2,12 @@
 .vscode
 .venv
 venv
+venv/
 /.coverage
+__pycache__
+.*_BAK
+*_BAK
+__pycache__/
+.DS_Store
+.DS_Store/
+/.DS_Store
