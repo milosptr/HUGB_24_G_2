@@ -11,6 +11,7 @@ from src.app.exceptions.CommunityAlreadyExistsException import CommunityAlreadyE
 from src.app.exceptions.CommunityNotFoundException import CommunityNotFoundException
 # This is our Flask application. In this project, we will keep this file relatively empty
 #  and move logic to the interface class or other classes
+
 app = Flask(__name__)
 
 
