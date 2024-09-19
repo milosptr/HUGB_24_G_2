@@ -1,0 +1,2 @@
+class LikeNotFoundException(Exception):
+    pass

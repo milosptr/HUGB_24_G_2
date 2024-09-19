@@ -10,6 +10,10 @@ git branch -M main
 git push -uf origin main
 ```
 
+## API Documentation
+The API documentation can be found under the `docs` folder in the root of the repository as
+[API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md)
+
 ## Git commands
 
 ### GIT BASICS
