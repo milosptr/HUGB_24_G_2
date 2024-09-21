@@ -61,6 +61,7 @@ class Community:
         self.members = members if members is not None else []
         self.admins = admins if admins is not None else []
         self.created_at = datetime.datetime.now().isoformat()
+
     @classmethod
     def init_from_data(cls, data: dict) -> 'Community':
         return cls(
@@ -70,10 +71,69 @@ class Community:
             tags=data.get('tags') if data.get('tags') else [],
             posts=data.get('posts') if data.get('posts') else [],
             members=data.get('members') if data.get('members') else [],
-            admins=data.get('admins') if data.get('admins') else []
-
-            
+            admins=data.get('admins') if data.get('admins') else []       
         )
+    
+    def get_members(self) -> list:
+        """
+        Get all members of the community.
+
+        Returns:
+        --------
+        list
+            A list of member objects.
+        """
+        from src.app.business.UserService import UserService
+        return UserService.get_users_by_ids(self.members)
+    
+    def get_tags(self) -> list:
+        """
+        Get all tags associated with the community.
+
+        Returns:
+        --------
+        list
+            A list of tag objects.
+        """
+        from src.app.business.TagService import TagService
+        return TagService.get_tags_by_ids(self.tags)
+    
+    def get_posts(self) -> list:
+        """
+        Get all posts in the community.
+
+        Returns:
+        --------
+        list
+            A list of post objects.
+        """
+        from src.app.business.PostService import PostService
+        return PostService.get_posts_by_ids(self.posts)
+    
+    def add_member(self, user_id: str):
+        """
+        Add a member to the community.
+
+        Parameters:
+        -----------
+        user_id : str
+            The user ID of the member to be added.
+        """
+        if user_id not in self.members:
+            self.members.append(user_id)
+
+    def remove_member(self, user_id: str):
+        """
+        Remove a member from the community.
+
+        Parameters:
+        -----------
+        user_id : str
+            The user ID of the member to be removed.
+        """
+        if user_id in self.members:
+            self.members.remove(user_id)
+
 
     def to_dict(self):
         """

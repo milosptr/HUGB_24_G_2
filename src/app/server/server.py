@@ -15,8 +15,6 @@ from src.app.exceptions.CommunityNotFoundException import CommunityNotFoundExcep
 app = Flask(__name__)
 
 
-
-
 # region Post Endpoints
 @app.route('/api/community/<community_id>/post/<post_id>', methods=['GET'])
 def get_post(community_id: str, post_id: str):
@@ -102,14 +100,18 @@ def create_comment(community_id: str, post_id: str):
 
 @app.route('/api/community/<community_id>/post/<post_id>/comment/<id>', methods=['DELETE'])
 def delete_comment(community_id: str, post_id: str, id: str):
+    
     try:
         CommentService.delete_comment(id)
         return jsonify({'message': 'Comment deleted successfully'}), 200
     except CommentNotFoundException:
         return jsonify({'error': 'Comment not found'}), 404
-    
+
+#region Community Endpoints
+
 @app.route('/api/community/create', methods=['POST'])
 def create_community(): 
+    """Create community by name"""
     try:
         community_data = request.json
         community = CommunityService.create_community(community_data)
@@ -119,6 +121,7 @@ def create_community():
     
 @app.route('/api/community/<community_id>', methods=['GET'])
 def get_community_by_id(community_id: str):
+    """Get community by ID"""
     try:
         community = CommunityService.get_community_by_id(community_id)
         return community.to_json(), 200
@@ -128,6 +131,7 @@ def get_community_by_id(community_id: str):
 
 @app.route('/api/community/<community_id>', methods=['PUT'])
 def update_community(community_id: str):
+    """Update community by ID"""
 
     try:
         community_data = request.json
@@ -137,12 +141,12 @@ def update_community(community_id: str):
     except CommunityNotFoundException:
         return jsonify({'error': 'Community not found'}), 404
 
-
 # endregion
 
 # region Like Endpoints
 @app.route('/api/community/<community_id>/post/<post_id>/likes', methods=['GET'])
 def get_post_likes(community_id: str, post_id: str):
+    """Get post likes by post ID"""
     try:
         post = PostService.get_post_by_id(community_id, post_id)
         likes = post.get_likes()
@@ -154,6 +158,7 @@ def get_post_likes(community_id: str, post_id: str):
 
 @app.route('/api/community/<community_id>/post/<post_id>/comment/<comment_id>/likes', methods=['GET'])
 def get_comment_likes(community_id: str, post_id: str, comment_id: str):
+    """Get comment likes by comment ID"""
     try:
         comment = CommentService.get_comment_by_id(comment_id)
         likes = comment.get_likes()
