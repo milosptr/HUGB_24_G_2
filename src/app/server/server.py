@@ -2,13 +2,19 @@ from src.app.business.CommentService import CommentService
 from src.app.business.LikeService import LikeService
 from src.app.business.PostService import PostService
 from src.app.business.CommunityService import CommunityService
+from src.app.business.ChatService import ChatService
 from flask import Flask, jsonify, request
 
+from src.app.exceptions.ChatAlreadyExistsException import ChatAlreadyExistsException
+from src.app.exceptions.ChatNotFoundException import ChatNotFoundException
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
 from src.app.exceptions.LikeNotFountException import LikeNotFoundException
 from src.app.exceptions.PostNotFoundException import PostNotFoundException
 from src.app.exceptions.CommunityAlreadyExistsException import CommunityAlreadyExistsException
 from src.app.exceptions.CommunityNotFoundException import CommunityNotFoundException
+from src.app.exceptions.MessageNotFoundException import MessageNotFoundException
+from src.app.exceptions.SameUserIdException import SameUserIdException
+from src.app.exceptions.UserIdNotFoundInMessage import UserIdNotFoundInMessage
 # This is our Flask application. In this project, we will keep this file relatively empty
 #  and move logic to the interface class or other classes
 
@@ -212,6 +218,100 @@ def unlike_comment(community_id: str, post_id: str, comment_id: str):
 
 # endregion
 
+# region Chat Endpoints
+@app.route('/api/<sender_id>/chat/<receiver_id>', methods=['POST'])
+def post_new_chat(sender_id: str, receiver_id: str):
+    """Post request to create a chat between two user ids and return the chat"""
+    try:
+        chat = ChatService.create_chat(sender_id, receiver_id)
+        return jsonify({'Chat': chat.to_json()}), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except ChatAlreadyExistsException as error:
+        return jsonify({'error': str(error)}), 400
+    except SameUserIdException as error:
+        return jsonify({'error': str(error)}), 400
+
+@app.route('/api/chat/<chat_id>', methods=['GET'])
+def get_chat(chat_id: str):
+    """Get request to get a chat between two users by chat id and return the chat"""
+    try:
+        chat = ChatService.get_chat(chat_id)
+        return jsonify({'Chat': chat.to_json()}), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except ChatNotFoundException as error:
+        return jsonify({'error': str(error)}), 404
+
+@app.route('/api/chat/<chat_id>/messages', methods=['POST'])
+def post_message_to_chat(chat_id: str):
+    """Post request to send a message from sender to the receiver
+        sender_id: str, receiver_id: str, content: str, 
+        and optionally id -> Sent via JSON body in the request."""
+    try:
+        data = request.json
+        id = data.get('id', None) # If set, we use id, otherwise None
+        message = ChatService.send_message(
+            chat_id,
+            data['sender_id'],
+            data['receiver_id'],
+            data['content'],
+            id
+            )
+        return jsonify({'Message': message.to_json()}), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except ChatNotFoundException as error:
+        return jsonify({'error': str(error)}), 404
+
+@app.route('/api/chat/<chat_id>/messages', methods=['GET'])
+def get_messages_from_chat(chat_id: str):
+    """Get request to retrieve the messages from the chat id"""
+    try:
+        messages = ChatService.get_messages_by_chat_id(chat_id)
+        return jsonify({'Messages': [message.to_json() for message in messages]}), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except MessageNotFoundException as error:
+        return jsonify({'error': str(error)}), 404
+
+@app.route('/api/chat/<chat_id>/<user_id>/messages/seen', methods=['GET'])
+def get_messages_from_chat_seen(chat_id: str, user_id: str):
+    """Get request to retrieve the messages from the chat id and set to seen"""
+    try:
+        messages = ChatService.get_messages_by_chat_id_seen(chat_id, user_id)
+        return jsonify({'Messages': [message.to_json() for message in messages]}), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except MessageNotFoundException as error:
+        return jsonify({'error': str(error)}), 404
+    except UserIdNotFoundInMessage as error:
+        return jsonify({'error': str(error)}), 404
+
+@app.route('/api/chat/<chat_id>/message/<message_id>', methods=['PATCH'])
+def patch_message(chat_id: str, message_id: str):
+    """Patch a message content with new content"""
+    try:
+        data = request.json
+        message = ChatService.edit_message(chat_id, message_id, data['content'])
+        return jsonify({'Message': message.to_json()}), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except MessageNotFoundException as error:
+        return jsonify({'error': str(error)}), 404
+
+@app.route('/api/chat/<chat_id>/message/<message_id>', methods=['DELETE'])
+def delete_message(chat_id: str, message_id: str):
+    """Delete a message by the message id"""
+    try:
+        message = ChatService.delete_message(chat_id, message_id)
+        return jsonify({'Message': message.to_json()}), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except MessageNotFoundException as error:
+        return jsonify({'error': str(error)}), 404
+
+# endregion
 
 if __name__ == '__main__':  # pragma: no cover.
     app.run(debug=True)
