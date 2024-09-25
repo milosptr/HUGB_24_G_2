@@ -223,10 +223,11 @@ def unlike_comment(community_id: str, post_id: str, comment_id: str):
 # endregion
 
 # region User Endpoints
+
 @app.route('/api/users/register', methods=['POST'])
 def register_user():
     try:
-        user_data = request.json
+        user_data = request.get_json()
         user = UserService.register_user(
             user_data['username'], 
             user_data['email'], 
@@ -238,13 +239,15 @@ def register_user():
         )
         return jsonify({'message': 'User registered successfully', 'user': user.to_json()}), 201
     except ValueError as e:
+        print(f"Error: {e}")  # Debugging the actual error
         return jsonify({'error': str(e)}), 400
+
 
 @app.route('/api/users/login', methods=['POST'])
 def login_user():
     try:
-        login_data = request.json
-        user = UserService.authenticate_user(login_data['email'], login_data['password'])
+        user_data = request.get_json()
+        user = UserService.authenticate_user(user_data['email'], user_data['password'])
         return jsonify({'message': 'User authenticated successfully', 'user': user.to_json()}), 200
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
@@ -252,11 +255,13 @@ def login_user():
 @app.route('/api/users/<user_id>', methods=['PUT'])
 def update_user(user_id):
     try:
-        user_data = request.json
+        user_data = request.get_json()
         user = UserService.update_profile(user_id, **user_data)
         return jsonify({'message': 'User updated successfully', 'user': user.to_json()}), 200
     except UserNotFoundException as e:
         return jsonify({'error': str(e)}), 404
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
 
 @app.route('/api/users/<user_id>', methods=['DELETE'])
 def delete_user(user_id):

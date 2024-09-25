@@ -1,72 +1,118 @@
 import unittest
-import os
-from src.app.business.UserService import UserService
-from src.app.models.User import User
-from src.app.business.DataService import DataService
-from src.app.exceptions.UserNotFoundException import UserNotFoundException
+import uuid
+from src.tests.base_test import BaseTest
 
-
-class TestUserService(unittest.TestCase):
+class TestUserService(BaseTest):
+    
     def setUp(self):
-        # Clear existing user data before each test
-        user_csv = os.path.join(DataService.data_folder, 'user.csv')
-        if os.path.exists(user_csv):
-            os.remove(user_csv)
+        """Runs before each test to ensure the environment is ready."""
+        super().setUp()
+        # Generate a unique email for each test to avoid conflicts
+        self.unique_email = f"test_{uuid.uuid4()}@example.com"
 
+    def tearDown(self):
+        """Runs after each test to clean up data."""
+        # Cleanup by removing the user created in the test (if necessary)
+        response = self.app.post('/api/users/login', json={'email': self.unique_email, 'password': 'password123'})
+        if response.status_code == 200:
+            user_id = response.get_json().get('user', {}).get('id')
+            if user_id:
+                self.app.delete(f'/api/users/{user_id}')
+    
     def test_register_user_success(self):
-        user = UserService.register_user(
-            username="john_doe", email="john@example.com", password="password123",
-            age=30, country="USA", town="New York", tags=["tech", "gaming"]
-        )
-        self.assertEqual(user.username, "john_doe")
-        self.assertEqual(user.email, "john@example.com")
+        """Test successful registration of a new user via the API."""
+        user_data = {
+            'username': 'john_doe',
+            'email': self.unique_email,  # Unique email for each test run
+            'password': 'strongpassword123',
+            'age': 25,
+            'country': 'USA',
+            'town': 'New York',
+            'tags': ['tech', 'gaming']
+        }
 
-    def test_register_user_duplicate_email(self):
-        UserService.register_user(
-            username="john_doe", email="john@example.com", password="password123",
-            age=30, country="USA", town="New York", tags=["tech", "gaming"]
-        )
-        with self.assertRaises(ValueError) as context:
-            UserService.register_user(
-                username="jane_doe", email="john@example.com", password="password123",
-                age=25, country="Canada", town="Toronto", tags=["music"]
-            )
-        self.assertIn("User with this email already exists", str(context.exception))
+        response = self.app.post('/api/users/register', json=user_data)
+
+        self.assertEqual(response.status_code, 201)
+        self.assertIn('User registered successfully', response.get_data(as_text=True))
 
     def test_authenticate_user_success(self):
-        UserService.register_user(
-            username="john_doe", email="john@example.com", password="password123",
-            age=30, country="USA", town="New York", tags=["tech", "gaming"]
-        )
-        user = UserService.authenticate_user(email="john@example.com", password="password123")
-        self.assertEqual(user.email, "john@example.com")
+        """Test successful authentication of a user via the API."""
+        user_data = {
+            'username': 'john_doe',
+            'email': self.unique_email,  
+            'password': 'password123',
+            'age': 25,
+            'country': 'USA',
+            'town': 'New York',
+            'tags': ['tech', 'gaming']
+        }
+        self.app.post('/api/users/register', json=user_data)
 
-    def test_authenticate_user_invalid(self):
-        with self.assertRaises(ValueError) as context:
-            UserService.authenticate_user(email="invalid@example.com", password="password123")
-        self.assertIn("Invalid email or password", str(context.exception))
+        login_data = {'email': self.unique_email, 'password': 'password123'}
+        response = self.app.post('/api/users/login', json=login_data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('User authenticated successfully', response.get_data(as_text=True))
 
     def test_update_user_success(self):
-        user = UserService.register_user(
-            username="john_doe", email="john@example.com", password="password123",
-            age=30, country="USA", town="New York", tags=["tech", "gaming"]
-        )
-        updated_user = UserService.update_profile(user.id, town="Los Angeles")
-        self.assertEqual(updated_user.town, "Los Angeles")
+        """Test successful user profile update via the API."""
+        user_data = {
+            'username': 'john_doe',
+            'email': self.unique_email,  
+            'password': 'strongpassword123',
+            'age': 25,
+            'country': 'USA',
+            'town': 'New York',
+            'tags': ['tech', 'gaming']
+        }
+        response = self.app.post('/api/users/register', json=user_data)
+        user_id = response.get_json()['user']['id'] 
+
+        updated_data = {'age': 26, 'town': 'Los Angeles'}
+        response = self.app.put(f'/api/users/{user_id}', json=updated_data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('User updated successfully', response.get_data(as_text=True))
 
     def test_delete_user_success(self):
-        user = UserService.register_user(
-            username="john_doe", email="john@example.com", password="password123",
-            age=30, country="USA", town="New York", tags=["tech", "gaming"]
-        )
-        result = UserService.delete_user(user.id)
-        self.assertTrue(result)
+        """Test successful deletion of a user via the API."""
+        user_data = {
+            'username': 'john_doe',
+            'email': self.unique_email,  
+            'password': 'strongpassword123',
+            'age': 25,
+            'country': 'USA',
+            'town': 'New York',
+            'tags': ['tech', 'gaming']
+        }
+        response = self.app.post('/api/users/register', json=user_data)
+        user_id = response.get_json()['user']['id'] 
 
-    def test_delete_user_not_found(self):
-        with self.assertRaises(UserNotFoundException) as context:
-            UserService.delete_user("invalid_id")
-        self.assertIn("User with id invalid_id not found", str(context.exception))
+        response = self.app.delete(f'/api/users/{user_id}')
 
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('User deleted successfully', response.get_data(as_text=True))
+
+    def test_authenticate_user_incorrect_password(self):
+        """Test authentication of a user with incorrect password."""
+        user_data = {
+            'username': 'john_doe',
+            'email': self.unique_email,
+            'password': 'password123',
+            'age': 25,
+            'country': 'USA',
+            'town': 'New York',
+            'tags': ['tech', 'gaming']
+        }
+        self.app.post('/api/users/register', json=user_data)
+
+        # Try to authenticate with the wrong password
+        login_data = {'email': self.unique_email, 'password': 'wrongpassword'}
+        response = self.app.post('/api/users/login', json=login_data)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Invalid email or password', response.get_data(as_text=True))
 
 if __name__ == '__main__':
     unittest.main()

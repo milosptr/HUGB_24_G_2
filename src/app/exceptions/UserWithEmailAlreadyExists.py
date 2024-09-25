@@ -1,0 +1,2 @@
+class UserWithEmailAlreadyExists(Exception):
+    pass

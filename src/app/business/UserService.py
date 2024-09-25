@@ -1,6 +1,8 @@
 from src.app.business.DataService import DataService
 from src.app.models.User import User
 from src.app.exceptions.UserNotFoundException import UserNotFoundException
+from src.app.exceptions.UserWithEmailAlreadyExists import UserWithEmailAlreadyExists
+
 
 class UserService:
     @staticmethod
@@ -10,7 +12,7 @@ class UserService:
         """
         # Check if the user already exists by email
         if DataService.exists(User, email=email):
-            raise ValueError("User with this email already exists.")
+            raise UserWithEmailAlreadyExists(f"User with email {email} already exists.")
 
         # Create a new user object
         user = User(username, email, password, age, country, town, tags)
