@@ -1,0 +1,2 @@
+id,username,email,password,age,country,town,tags
+160adaa0-fe4f-4d5a-b0b3-2592fef52c11,john_doe,john@example.com,password123,30,USA,Los Angeles,"[""['tech'"", "" 'gaming']""]"

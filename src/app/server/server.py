@@ -1,7 +1,14 @@
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+
+
 from src.app.business.CommentService import CommentService
 from src.app.business.LikeService import LikeService
 from src.app.business.PostService import PostService
 from src.app.business.CommunityService import CommunityService
+from src.app.business.UserService import UserService
+
 from flask import Flask, jsonify, request
 
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
@@ -9,6 +16,9 @@ from src.app.exceptions.LikeNotFountException import LikeNotFoundException
 from src.app.exceptions.PostNotFoundException import PostNotFoundException
 from src.app.exceptions.CommunityAlreadyExistsException import CommunityAlreadyExistsException
 from src.app.exceptions.CommunityNotFoundException import CommunityNotFoundException
+from src.app.exceptions.UserNotFoundException import UserNotFoundException
+
+
 # This is our Flask application. In this project, we will keep this file relatively empty
 #  and move logic to the interface class or other classes
 
@@ -211,6 +221,57 @@ def unlike_comment(community_id: str, post_id: str, comment_id: str):
         return jsonify({'error': str(e)}), 400
 
 # endregion
+
+# region User Endpoints
+@app.route('/api/users/register', methods=['POST'])
+def register_user():
+    try:
+        user_data = request.json
+        user = UserService.register_user(
+            user_data['username'], 
+            user_data['email'], 
+            user_data['password'], 
+            user_data['age'], 
+            user_data['country'], 
+            user_data['town'], 
+            user_data['tags']
+        )
+        return jsonify({'message': 'User registered successfully', 'user': user.to_json()}), 201
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+@app.route('/api/users/login', methods=['POST'])
+def login_user():
+    try:
+        login_data = request.json
+        user = UserService.authenticate_user(login_data['email'], login_data['password'])
+        return jsonify({'message': 'User authenticated successfully', 'user': user.to_json()}), 200
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+@app.route('/api/users/<user_id>', methods=['PUT'])
+def update_user(user_id):
+    try:
+        user_data = request.json
+        user = UserService.update_profile(user_id, **user_data)
+        return jsonify({'message': 'User updated successfully', 'user': user.to_json()}), 200
+    except UserNotFoundException as e:
+        return jsonify({'error': str(e)}), 404
+
+@app.route('/api/users/<user_id>', methods=['DELETE'])
+def delete_user(user_id):
+    try:
+        UserService.delete_user(user_id)
+        return jsonify({'message': 'User deleted successfully'}), 200
+    except UserNotFoundException as e:
+        return jsonify({'error': str(e)}), 404
+
+# endregion
+
+# region Matching Endpoints
+
+# endregion
+
 
 
 if __name__ == '__main__':  # pragma: no cover.
