@@ -64,6 +64,7 @@ class Community:
 
     @classmethod
     def init_from_data(cls, data: dict) -> 'Community':
+        """ initialize a Community object from a dictionary returned from the database """
         return cls(
             id=data.get('id'),
             name=data.get('name'),
@@ -71,9 +72,8 @@ class Community:
             tags=data.get('tags') if data.get('tags') else [],
             posts=data.get('posts') if data.get('posts') else [],
             members=data.get('members') if data.get('members') else [],
-            admins=data.get('admins') if data.get('admins') else []       
+            admins=data.get('admins') if data.get('admins') else []   
         )
-    
     def get_members(self) -> list:
         """
         Get all members of the community.
