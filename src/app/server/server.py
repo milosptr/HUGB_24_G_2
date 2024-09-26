@@ -7,8 +7,8 @@ from src.app.business.CommentService import CommentService
 from src.app.business.LikeService import LikeService
 from src.app.business.PostService import PostService
 from src.app.business.CommunityService import CommunityService
+from src.app.business.MatchService import MatchService
 from src.app.business.UserService import UserService
-
 from flask import Flask, jsonify, request
 
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
@@ -16,6 +16,11 @@ from src.app.exceptions.LikeNotFountException import LikeNotFoundException
 from src.app.exceptions.PostNotFoundException import PostNotFoundException
 from src.app.exceptions.CommunityAlreadyExistsException import CommunityAlreadyExistsException
 from src.app.exceptions.CommunityNotFoundException import CommunityNotFoundException
+from src.app.exceptions.MatchExceptions import (
+    MatchNotFoundException,
+    UserAlreadyMatchedException,
+    NoMoreUsersToMatchException
+)
 from src.app.exceptions.UserNotFoundException import UserNotFoundException
 
 
@@ -222,6 +227,110 @@ def unlike_comment(community_id: str, post_id: str, comment_id: str):
 
 # endregion
 
+# region Matching Endpoints
+
+@app.route('/api/matches/<string:user_id>', methods=['GET'])
+def get_potential_matches(user_id: str):
+    """
+    Get potential matches for a user.
+    """
+    try:
+        potential_matches = MatchService.find_potential_matches(user_id)
+        return jsonify({
+            'status': 'success',
+            'matches': [match.to_dict() for match in potential_matches]
+        }), 200
+    except NoMoreUsersToMatchException as err:
+        return jsonify({
+            'status': 'error',
+            'message': str(err)
+        }), 404
+    except Exception as err:
+        return jsonify({
+            'status': 'error',
+            'message': 'An unexpected error occurred.'
+        }), 500
+
+
+@app.route('/api/matches/<string:user_id>/swipe-right/<string:target_id>', methods=['POST'])
+def swipe_right(user_id: str, target_id: str):
+    """
+    Handle user swiping right (expressing interest).
+    """
+    try:
+        match = MatchService.swipe_right(user_id, target_id)
+        return jsonify({
+            'status': 'success',
+            'message': 'Swiped right successfully.',
+            'match': match.to_dict()
+        }), 200
+    except UserAlreadyMatchedException as err:
+        return jsonify({
+            'status': 'error',
+            'message': str(err)
+        }), 400
+    except Exception as err:
+        return jsonify({
+            'status': 'error',
+            'message': 'An unexpected error occurred.'
+        }), 500
+
+
+@app.route('/api/matches/<string:user_id>/swipe-left/<string:target_id>', methods=['POST'])
+def swipe_left(user_id: str, target_id: str):
+    """
+    Handle user swiping left (dismissing).
+    """
+    try:
+        match = MatchService.swipe_left(user_id, target_id)
+        return jsonify({
+            'status': 'success',
+            'message': 'Swiped left successfully.',
+            'match': match.to_dict()
+        }), 200
+    except MatchNotFoundException as err:
+        return jsonify({
+            'status': 'error',
+            'message': str(err)
+        }), 404
+    except Exception as err:
+        return jsonify({
+            'status': 'error',
+            'message': 'An unexpected error occurred.'
+        }), 500
+
+
+@app.route('/api/matches/<string:user_id>/check/<string:target_id>', methods=['GET'])
+def check_if_matched(user_id: str, target_id: str):
+    """
+    Check if two users have matched.
+    """
+    try:
+        match = MatchService.check_match(user_id, target_id)
+        if match.user_swiped_right and match.target_swiped_right:
+            return jsonify({
+                'status': 'success',
+                'message': "It's a match!",
+                'match': match.to_dict()
+            }), 200
+        return jsonify({
+            'status': 'success',
+            'message': 'No match yet.',
+            'match': match.to_dict()
+        }), 200
+    except MatchNotFoundException as err:
+        return jsonify({
+            'status': 'error',
+            'message': str(err)
+        }), 404
+    except Exception as err:
+        return jsonify({
+            'status': 'error',
+            'message': 'An unexpected error occurred.'
+        }), 500
+
+# endregion
+
 # region User Endpoints
 
 @app.route('/api/users/register', methods=['POST'])
@@ -272,12 +381,6 @@ def delete_user(user_id):
         return jsonify({'error': str(e)}), 404
 
 # endregion
-
-# region Matching Endpoints
-
-# endregion
-
-
 
 if __name__ == '__main__':  # pragma: no cover.
     app.run(debug=True)
