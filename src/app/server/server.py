@@ -9,8 +9,6 @@ from src.app.business.PostService import PostService
 from src.app.business.CommunityService import CommunityService
 from src.app.business.MatchService import MatchService
 from src.app.business.UserService import UserService
-
->>>>>>> src/app/server/server.py
 from flask import Flask, jsonify, request
 
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
@@ -381,10 +379,6 @@ def delete_user(user_id):
         return jsonify({'message': 'User deleted successfully'}), 200
     except UserNotFoundException as e:
         return jsonify({'error': str(e)}), 404
-
-# endregion
-
-# region Matching Endpoints
 
 # endregion
 
