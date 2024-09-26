@@ -147,18 +147,17 @@ class DataService:
             **criteria: Arbitrary keyword arguments representing field names and their expected values.
 
         Returns:
-            bool: True if an instance matching the criteria exists, False otherwise.
+            ID of the instance if found, otherwise None if it is not found
         """
         model_name = model_class.__name__.lower()
         file_path = os.path.join(cls.data_folder, f'{model_name}.csv')
 
         if not os.path.exists(file_path):
-            return False  # No data file exists, so the instance doesn't exist
+            return None  # No data file exists, so the instance doesn't exist
 
         with open(file_path, mode='r', newline='') as file:
             reader = csv.DictReader(file)
             for row in reader:
                 if all(row.get(field) == str(value) for field, value in criteria.items()):
-                    return True  # Found a matching instance
-
-        return False  # No matching instance found
+                    return row.get('id')  # Found a matching instance
+        return None  # No matching instance found
