@@ -160,7 +160,4 @@ class DataService:
             for row in reader:
                 if all(row.get(field) == str(value) for field, value in criteria.items()):
                     return row.get('id')  # Found a matching instance
-
         return None  # No matching instance found
-    
-
