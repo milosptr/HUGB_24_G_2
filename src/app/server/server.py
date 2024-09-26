@@ -480,6 +480,5 @@ def delete_user(user_id):
         return jsonify({'error': str(e)}), 404
 
 # endregion
-
 if __name__ == '__main__':  # pragma: no cover.
     app.run(debug=True)
