@@ -1,6 +1,9 @@
 import sys
 import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
+
+from src.app.exceptions.UserWithEmailAlreadyExists import UserWithEmailAlreadyExists
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 
 from src.app.business.CommentService import CommentService
@@ -17,7 +20,9 @@ from src.app.exceptions.ChatNotFoundException import ChatNotFoundException
 from src.app.exceptions.CommentNotFoundException import CommentNotFoundException
 from src.app.exceptions.LikeNotFountException import LikeNotFoundException
 from src.app.exceptions.PostNotFoundException import PostNotFoundException
-from src.app.exceptions.CommunityAlreadyExistsException import CommunityAlreadyExistsException
+from src.app.exceptions.CommunityAlreadyExistsException import (
+    CommunityAlreadyExistsException,
+)
 from src.app.exceptions.CommunityNotFoundException import CommunityNotFoundException
 from src.app.exceptions.MessageNotFoundException import MessageNotFoundException
 from src.app.exceptions.SameUserIdException import SameUserIdException
@@ -25,7 +30,7 @@ from src.app.exceptions.UserIdNotFoundInMessage import UserIdNotFoundInMessage
 from src.app.exceptions.MatchExceptions import (
     MatchNotFoundException,
     UserAlreadyMatchedException,
-    NoMoreUsersToMatchException
+    NoMoreUsersToMatchException,
 )
 from src.app.exceptions.UserNotFoundException import UserNotFoundException
 
@@ -36,370 +41,433 @@ from src.app.exceptions.UserNotFoundException import UserNotFoundException
 app = Flask(__name__)
 
 
-
-
 # region Post Endpoints
-@app.route('/api/community/<community_id>/post/<post_id>', methods=['GET'])
+@app.route("/api/community/<community_id>/post/<post_id>", methods=["GET"])
 def get_post(community_id: str, post_id: str):
     try:
         post = PostService.get_post_by_id(community_id, post_id)
         return post.to_json(), 200
     except PostNotFoundException:
-        return jsonify({'error': 'Post not found'}), 404
+        return jsonify({"error": "Post not found"}), 404
 
 
-@app.route('/api/community/<community_id>/post', methods=['POST'])
+@app.route("/api/community/<community_id>/post", methods=["POST"])
 def create_post(community_id: str):
     try:
         post_data = request.json
-        post_data['community'] = community_id
+        post_data["community"] = community_id
         post = PostService.create_post(post_data)
-        return jsonify({'message': 'Post created successfully', 'post': post.to_json()}), 201
+        return (
+            jsonify({"message": "Post created successfully", "post": post.to_json()}),
+            201,
+        )
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
 
 
-@app.route('/api/community/<community_id>/post/<post_id>', methods=['PUT'])
+@app.route("/api/community/<community_id>/post/<post_id>", methods=["PUT"])
 def update_post(community_id: str, post_id: str):
     try:
         post_data = request.json
-        post_data['id'] = post_id
-        post_data['community'] = community_id
+        post_data["id"] = post_id
+        post_data["community"] = community_id
         post = PostService.update_post(post_id, post_data)
-        return jsonify({'message': 'Post updated successfully', 'post': post.to_json()}), 200
+        return (
+            jsonify({"message": "Post updated successfully", "post": post.to_json()}),
+            200,
+        )
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
     except PostNotFoundException:
-        return jsonify({'error': 'Post not found'}), 404
+        return jsonify({"error": "Post not found"}), 404
 
 
-@app.route('/api/community/<community_id>/post/<post_id>', methods=['DELETE'])
+@app.route("/api/community/<community_id>/post/<post_id>", methods=["DELETE"])
 def delete_post(community_id: str, post_id: str):
     try:
         PostService.delete_post(post_id)
-        return jsonify({'message': 'Post deleted successfully'}), 200
+        return jsonify({"message": "Post deleted successfully"}), 200
     except PostNotFoundException:
-        return jsonify({'error': 'Post not found'}), 404
+        return jsonify({"error": "Post not found"}), 404
 
 
 # endregion
 
+
 # region Comment Endpoints
-@app.route('/api/community/<community_id>/post/<post_id>/comments', methods=['GET'])
+@app.route("/api/community/<community_id>/post/<post_id>/comments", methods=["GET"])
 def get_post_comments(community_id: str, post_id: str):
     try:
         post = PostService.get_post_by_id(community_id, post_id)
         comments = post.get_comments()
         comments_json = [comment.to_json() for comment in comments]
-        return jsonify({'comments': comments_json}), 200
+        return jsonify({"comments": comments_json}), 200
     except PostNotFoundException:
-        return jsonify({'error': 'Post not found'}), 404
+        return jsonify({"error": "Post not found"}), 404
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/comment/<id>', methods=['GET'])
+@app.route("/api/community/<community_id>/post/<post_id>/comment/<id>", methods=["GET"])
 def get_comment_by_id(community_id: str, post_id: str, id: str):
     try:
         comment = CommentService.get_comment_by_id(id)
         return comment.to_json(), 200
     except CommentNotFoundException:
-        return jsonify({'error': 'Comment not found'}), 404
+        return jsonify({"error": "Comment not found"}), 404
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/comment', methods=['POST'])
+@app.route("/api/community/<community_id>/post/<post_id>/comment", methods=["POST"])
 def create_comment(community_id: str, post_id: str):
     try:
         comment_data = request.json
-        comment_data['post_id'] = post_id
-        comment_data['community_id'] = community_id
+        comment_data["post_id"] = post_id
+        comment_data["community_id"] = community_id
         comment = CommentService.create_comment(comment_data)
-        return jsonify({'message': 'Comment created successfully', 'comment': comment.to_json()}), 201
+        return (
+            jsonify(
+                {
+                    "message": "Comment created successfully",
+                    "comment": comment.to_json(),
+                }
+            ),
+            201,
+        )
     except PostNotFoundException:
-        return jsonify({'error': 'Post not found'}), 404
+        return jsonify({"error": "Post not found"}), 404
     except CommentNotFoundException:
-        return jsonify({'error': 'Comment not found'}), 404
+        return jsonify({"error": "Comment not found"}), 404
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/comment/<id>', methods=['DELETE'])
+@app.route(
+    "/api/community/<community_id>/post/<post_id>/comment/<id>", methods=["DELETE"]
+)
 def delete_comment(community_id: str, post_id: str, id: str):
     try:
         CommentService.delete_comment(id)
-        return jsonify({'message': 'Comment deleted successfully'}), 200
+        return jsonify({"message": "Comment deleted successfully"}), 200
     except CommentNotFoundException:
-        return jsonify({'error': 'Comment not found'}), 404
-    
-@app.route('/api/community/create', methods=['POST'])
-def create_community(): 
+        return jsonify({"error": "Comment not found"}), 404
+
+
+@app.route("/api/community/create", methods=["POST"])
+def create_community():
     try:
         community_data = request.json
         community = CommunityService.create_community(community_data)
-        return jsonify({'message': 'Community created successfully', 'community': community.to_json()}), 201
+        return (
+            jsonify(
+                {
+                    "message": "Community created successfully",
+                    "community": community.to_json(),
+                }
+            ),
+            201,
+        )
     except CommunityAlreadyExistsException:
-        return jsonify({'error': 'Community already exists'}), 400
-    
-@app.route('/api/community/<community_id>', methods=['GET'])
+        return jsonify({"error": "Community already exists"}), 400
+
+
+@app.route("/api/community/<community_id>", methods=["GET"])
 def get_community_by_id(community_id: str):
     try:
         community = CommunityService.get_community_by_id(community_id)
         return community.to_json(), 200
     except CommunityNotFoundException:
-        return jsonify({'error': 'Community not found'}), 404
+        return jsonify({"error": "Community not found"}), 404
 
 
-@app.route('/api/community/<community_id>', methods=['PUT'])
+@app.route("/api/community/<community_id>", methods=["PUT"])
 def update_community(community_id: str):
 
     try:
         community_data = request.json
-        community_data['id'] = community_id # community_data['id'] is a string that should not be changed
-        community = CommunityService.update_community(community_id,community_data)
-        return jsonify({'message': 'Community updated successfully', 'community': community.to_json()}), 200
+        community_data["id"] = (
+            community_id  # community_data['id'] is a string that should not be changed
+        )
+        community = CommunityService.update_community(community_id, community_data)
+        return (
+            jsonify(
+                {
+                    "message": "Community updated successfully",
+                    "community": community.to_json(),
+                }
+            ),
+            200,
+        )
     except CommunityNotFoundException:
-        return jsonify({'error': 'Community not found'}), 404
+        return jsonify({"error": "Community not found"}), 404
 
 
 # endregion
 
+
 # region Like Endpoints
-@app.route('/api/community/<community_id>/post/<post_id>/likes', methods=['GET'])
+@app.route("/api/community/<community_id>/post/<post_id>/likes", methods=["GET"])
 def get_post_likes(community_id: str, post_id: str):
     try:
         post = PostService.get_post_by_id(community_id, post_id)
         likes = post.get_likes()
         likes_json = [like.to_json() for like in likes]
-        return jsonify({'likes': likes_json}), 200
+        return jsonify({"likes": likes_json}), 200
     except PostNotFoundException:
-        return jsonify({'error': 'Post not found'}), 404
+        return jsonify({"error": "Post not found"}), 404
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/comment/<comment_id>/likes', methods=['GET'])
+@app.route(
+    "/api/community/<community_id>/post/<post_id>/comment/<comment_id>/likes",
+    methods=["GET"],
+)
 def get_comment_likes(community_id: str, post_id: str, comment_id: str):
     try:
         comment = CommentService.get_comment_by_id(comment_id)
         likes = comment.get_likes()
         likes_json = [like.to_json() for like in likes]
-        return jsonify({'likes': likes_json}), 200
+        return jsonify({"likes": likes_json}), 200
     except CommentNotFoundException:
-        return jsonify({'error': 'Comment not found'}), 404
+        return jsonify({"error": "Comment not found"}), 404
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/like', methods=['POST'])
+@app.route("/api/community/<community_id>/post/<post_id>/like", methods=["POST"])
 def like_post(community_id: str, post_id: str):
     try:
         data = request.json
-        LikeService.like_post(community_id, post_id, data['user_id'])
-        return jsonify({'message': 'Post liked successfully'}), 200
+        LikeService.like_post(community_id, post_id, data["user_id"])
+        return jsonify({"message": "Post liked successfully"}), 200
     except PostNotFoundException:
-        return jsonify({'error': 'Post not found'}), 404
+        return jsonify({"error": "Post not found"}), 404
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/unlike', methods=['POST'])
+@app.route("/api/community/<community_id>/post/<post_id>/unlike", methods=["POST"])
 def unlike_post(community_id: str, post_id: str):
     try:
         data = request.json
-        LikeService.unlike_post(community_id, post_id, data['user_id'])
-        return jsonify({'message': 'Post unliked successfully'}), 200
+        LikeService.unlike_post(community_id, post_id, data["user_id"])
+        return jsonify({"message": "Post unliked successfully"}), 200
     except LikeNotFoundException:
-        return jsonify({'error': 'Like not found'}), 404
+        return jsonify({"error": "Like not found"}), 404
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/comment/<comment_id>/like', methods=['POST'])
+@app.route(
+    "/api/community/<community_id>/post/<post_id>/comment/<comment_id>/like",
+    methods=["POST"],
+)
 def like_comment(community_id: str, post_id: str, comment_id: str):
     try:
         data = request.json
-        LikeService.like_comment(comment_id, data['user_id'])
-        return jsonify({'message': 'Comment liked successfully'}), 200
+        LikeService.like_comment(comment_id, data["user_id"])
+        return jsonify({"message": "Comment liked successfully"}), 200
     except CommentNotFoundException:
-        return jsonify({'error': 'Comment not found'}), 404
+        return jsonify({"error": "Comment not found"}), 404
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
 
 
-@app.route('/api/community/<community_id>/post/<post_id>/comment/<comment_id>/unlike', methods=['POST'])
+@app.route(
+    "/api/community/<community_id>/post/<post_id>/comment/<comment_id>/unlike",
+    methods=["POST"],
+)
 def unlike_comment(community_id: str, post_id: str, comment_id: str):
     try:
         data = request.json
-        LikeService.unlike_comment(comment_id, data['user_id'])
-        return jsonify({'message': 'Comment unliked successfully'}), 200
+        LikeService.unlike_comment(comment_id, data["user_id"])
+        return jsonify({"message": "Comment unliked successfully"}), 200
     except LikeNotFoundException:
-        return jsonify({'error': 'Like not found'}), 404
+        return jsonify({"error": "Like not found"}), 404
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
+
 
 # endregion
 
+
 # region Chat Endpoints
-@app.route('/api/<sender_id>/chat/<receiver_id>', methods=['POST'])
+@app.route("/api/<sender_id>/chat/<receiver_id>", methods=["POST"])
 def post_new_chat(sender_id: str, receiver_id: str):
     """Post request to create a chat between two user ids and return the chat"""
     try:
         chat = ChatService.create_chat(sender_id, receiver_id)
-        return jsonify({'Chat': chat.to_json()}), 200
+        return jsonify({"Chat": chat.to_json()}), 200
     except ValueError as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except ChatAlreadyExistsException as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except SameUserIdException as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
 
-@app.route('/api/chat/<chat_id>', methods=['GET'])
+
+@app.route("/api/chat/<chat_id>", methods=["GET"])
 def get_chat(chat_id: str):
     """Get request to get a chat between two users by chat id and return the chat"""
     try:
         chat = ChatService.get_chat(chat_id)
-        return jsonify({'Chat': chat.to_json()}), 200
+        return jsonify({"Chat": chat.to_json()}), 200
     except ValueError as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except ChatNotFoundException as error:
-        return jsonify({'error': str(error)}), 404
+        return jsonify({"error": str(error)}), 404
 
-@app.route('/api/chat/<chat_id>/messages', methods=['POST'])
+
+@app.route("/api/chat/<chat_id>/messages", methods=["POST"])
 def post_message_to_chat(chat_id: str):
     """Post request to send a message from sender to the receiver
-        sender_id: str, receiver_id: str, content: str, 
-        and optionally id -> Sent via JSON body in the request."""
+    sender_id: str, receiver_id: str, content: str,
+    and optionally id -> Sent via JSON body in the request."""
     try:
         data = request.json
-        id = data.get('id', None) # If set, we use id, otherwise None
+        id = data.get("id", None)  # If set, we use id, otherwise None
         message = ChatService.send_message(
-            chat_id,
-            data['sender_id'],
-            data['receiver_id'],
-            data['content'],
-            id
-            )
-        return jsonify({'Message': message.to_json()}), 200
+            chat_id, data["sender_id"], data["receiver_id"], data["content"], id
+        )
+        return jsonify({"Message": message.to_json()}), 200
     except ValueError as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except ChatNotFoundException as error:
-        return jsonify({'error': str(error)}), 404
+        return jsonify({"error": str(error)}), 404
 
-@app.route('/api/chat/<chat_id>/messages', methods=['GET'])
+
+@app.route("/api/chat/<chat_id>/messages", methods=["GET"])
 def get_messages_from_chat(chat_id: str):
     """Get request to retrieve the messages from the chat id"""
     try:
         messages = ChatService.get_messages_by_chat_id(chat_id)
-        return jsonify({'Messages': [message.to_json() for message in messages]}), 200
+        return jsonify({"Messages": [message.to_json() for message in messages]}), 200
     except ValueError as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except MessageNotFoundException as error:
-        return jsonify({'error': str(error)}), 404
+        return jsonify({"error": str(error)}), 404
 
-@app.route('/api/chat/<chat_id>/<user_id>/messages/seen', methods=['GET'])
+
+@app.route("/api/chat/<chat_id>/<user_id>/messages/seen", methods=["GET"])
 def get_messages_from_chat_seen(chat_id: str, user_id: str):
     """Get request to retrieve the messages from the chat id and set to seen"""
     try:
         messages = ChatService.get_messages_by_chat_id_seen(chat_id, user_id)
-        return jsonify({'Messages': [message.to_json() for message in messages]}), 200
+        return jsonify({"Messages": [message.to_json() for message in messages]}), 200
     except ValueError as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except MessageNotFoundException as error:
-        return jsonify({'error': str(error)}), 404
+        return jsonify({"error": str(error)}), 404
     except UserIdNotFoundInMessage as error:
-        return jsonify({'error': str(error)}), 404
+        return jsonify({"error": str(error)}), 404
 
-@app.route('/api/chat/<chat_id>/message/<message_id>', methods=['PATCH'])
+
+@app.route("/api/chat/<chat_id>/message/<message_id>", methods=["PATCH"])
 def patch_message(chat_id: str, message_id: str):
     """Patch a message content with new content"""
     try:
         data = request.json
-        message = ChatService.edit_message(chat_id, message_id, data['content'])
-        return jsonify({'Message': message.to_json()}), 200
+        message = ChatService.edit_message(chat_id, message_id, data["content"])
+        return jsonify({"Message": message.to_json()}), 200
     except ValueError as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except MessageNotFoundException as error:
-        return jsonify({'error': str(error)}), 404
+        return jsonify({"error": str(error)}), 404
 
-@app.route('/api/chat/<chat_id>/message/<message_id>', methods=['DELETE'])
+
+@app.route("/api/chat/<chat_id>/message/<message_id>", methods=["DELETE"])
 def delete_message(chat_id: str, message_id: str):
     """Delete a message by the message id"""
     try:
         message = ChatService.delete_message(chat_id, message_id)
-        return jsonify({'Message': message.to_json()}), 200
+        return jsonify({"Message": message.to_json()}), 200
     except ValueError as error:
-        return jsonify({'error': str(error)}), 400
+        return jsonify({"error": str(error)}), 400
     except MessageNotFoundException as error:
-        return jsonify({'error': str(error)}), 404
+        return jsonify({"error": str(error)}), 404
+
+
+# endregion
 
 # region Matching Endpoints
 
-@app.route('/api/matches/<string:user_id>', methods=['GET'])
+
+@app.route("/api/matches/<string:user_id>", methods=["GET"])
 def get_potential_matches(user_id: str):
     """
     Get potential matches for a user.
     """
     try:
         potential_matches = MatchService.find_potential_matches(user_id)
-        return jsonify({
-            'status': 'success',
-            'matches': [match.to_dict() for match in potential_matches]
-        }), 200
+        return (
+            jsonify(
+                {
+                    "status": "success",
+                    "matches": [match.to_dict() for match in potential_matches],
+                }
+            ),
+            200,
+        )
     except NoMoreUsersToMatchException as err:
-        return jsonify({
-            'status': 'error',
-            'message': str(err)
-        }), 404
+        return jsonify({"status": "error", "message": str(err)}), 404
     except Exception as err:
-        return jsonify({
-            'status': 'error',
-            'message': 'An unexpected error occurred.'
-        }), 500
+        return (
+            jsonify({"status": "error", "message": "An unexpected error occurred."}),
+            500,
+        )
 
 
-@app.route('/api/matches/<string:user_id>/swipe-right/<string:target_id>', methods=['POST'])
+@app.route(
+    "/api/matches/<string:user_id>/swipe-right/<string:target_id>", methods=["POST"]
+)
 def swipe_right(user_id: str, target_id: str):
     """
     Handle user swiping right (expressing interest).
     """
     try:
         match = MatchService.swipe_right(user_id, target_id)
-        return jsonify({
-            'status': 'success',
-            'message': 'Swiped right successfully.',
-            'match': match.to_dict()
-        }), 200
+        return (
+            jsonify(
+                {
+                    "status": "success",
+                    "message": "Swiped right successfully.",
+                    "match": match.to_dict(),
+                }
+            ),
+            200,
+        )
     except UserAlreadyMatchedException as err:
-        return jsonify({
-            'status': 'error',
-            'message': str(err)
-        }), 400
+        return jsonify({"status": "error", "message": str(err)}), 400
     except Exception as err:
-        return jsonify({
-            'status': 'error',
-            'message': 'An unexpected error occurred.'
-        }), 500
+        return (
+            jsonify({"status": "error", "message": "An unexpected error occurred."}),
+            500,
+        )
 
 
-@app.route('/api/matches/<string:user_id>/swipe-left/<string:target_id>', methods=['POST'])
+@app.route(
+    "/api/matches/<string:user_id>/swipe-left/<string:target_id>", methods=["POST"]
+)
 def swipe_left(user_id: str, target_id: str):
     """
     Handle user swiping left (dismissing).
     """
     try:
         match = MatchService.swipe_left(user_id, target_id)
-        return jsonify({
-            'status': 'success',
-            'message': 'Swiped left successfully.',
-            'match': match.to_dict()
-        }), 200
+        return (
+            jsonify(
+                {
+                    "status": "success",
+                    "message": "Swiped left successfully.",
+                    "match": match.to_dict(),
+                }
+            ),
+            200,
+        )
     except MatchNotFoundException as err:
-        return jsonify({
-            'status': 'error',
-            'message': str(err)
-        }), 404
+        return jsonify({"status": "error", "message": str(err)}), 404
     except Exception as err:
-        return jsonify({
-            'status': 'error',
-            'message': 'An unexpected error occurred.'
-        }), 500
+        return (
+            jsonify({"status": "error", "message": "An unexpected error occurred."}),
+            500,
+        )
 
 
-@app.route('/api/matches/<string:user_id>/check/<string:target_id>', methods=['GET'])
+@app.route("/api/matches/<string:user_id>/check/<string:target_id>", methods=["GET"])
 def check_if_matched(user_id: str, target_id: str):
     """
     Check if two users have matched.
@@ -407,78 +475,115 @@ def check_if_matched(user_id: str, target_id: str):
     try:
         match = MatchService.check_match(user_id, target_id)
         if match.user_swiped_right and match.target_swiped_right:
-            return jsonify({
-                'status': 'success',
-                'message': "It's a match!",
-                'match': match.to_dict()
-            }), 200
-        return jsonify({
-            'status': 'success',
-            'message': 'No match yet.',
-            'match': match.to_dict()
-        }), 200
+            return (
+                jsonify(
+                    {
+                        "status": "success",
+                        "message": "It's a match!",
+                        "match": match.to_dict(),
+                    }
+                ),
+                200,
+            )
+        return (
+            jsonify(
+                {
+                    "status": "success",
+                    "message": "No match yet.",
+                    "match": match.to_dict(),
+                }
+            ),
+            200,
+        )
     except MatchNotFoundException as err:
-        return jsonify({
-            'status': 'error',
-            'message': str(err)
-        }), 404
+        return jsonify({"status": "error", "message": str(err)}), 404
     except Exception as err:
-        return jsonify({
-            'status': 'error',
-            'message': 'An unexpected error occurred.'
-        }), 500
+        return (
+            jsonify({"status": "error", "message": "An unexpected error occurred."}),
+            500,
+        )
+
 
 # endregion
 
-# region User Endpoints
 
-@app.route('/api/users/register', methods=['POST'])
+# region User Endpoints
+@app.route("/api/users/register", methods=["POST"])
 def register_user():
     try:
         user_data = request.get_json()
         user = UserService.register_user(
-            user_data['username'], 
-            user_data['email'], 
-            user_data['password'], 
-            user_data['age'], 
-            user_data['country'], 
-            user_data['town'], 
-            user_data['tags']
+            user_data["username"],
+            user_data["email"],
+            user_data["password"],
+            user_data["age"],
+            user_data["country"],
+            user_data["town"],
+            user_data["tags"],
         )
-        return jsonify({'message': 'User registered successfully', 'user': user.to_json()}), 201
+        return (
+            jsonify(
+                {"message": "User registered successfully", "user": user.to_json()}
+            ),
+            201,
+        )
     except ValueError as e:
-        print(f"Error: {e}")  # Debugging the actual error
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
+    except UserWithEmailAlreadyExists as e:
+        return jsonify({"error": str(e)}), 422
 
 
-@app.route('/api/users/login', methods=['POST'])
+@app.route("/api/users/login", methods=["POST"])
 def login_user():
     try:
         user_data = request.get_json()
-        user = UserService.authenticate_user(user_data['email'], user_data['password'])
-        return jsonify({'message': 'User authenticated successfully', 'user': user.to_json()}), 200
+        user = UserService.authenticate_user(user_data["email"], user_data["password"])
+        return (
+            jsonify(
+                {"message": "User authenticated successfully", "user": user.to_json()}
+            ),
+            200,
+        )
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 400
 
-@app.route('/api/users/<user_id>', methods=['PUT'])
+
+@app.route("/api/users/<user_id>", methods=["PUT"])
 def update_user(user_id):
     try:
         user_data = request.get_json()
         user = UserService.update_profile(user_id, **user_data)
-        return jsonify({'message': 'User updated successfully', 'user': user.to_json()}), 200
+        return (
+            jsonify({"message": "User updated successfully", "user": user.to_json()}),
+            200,
+        )
     except UserNotFoundException as e:
-        return jsonify({'error': str(e)}), 404
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({"error": str(e)}), 404
 
-@app.route('/api/users/<user_id>', methods=['DELETE'])
+
+@app.route("/api/users/<user_id>/change-password", methods=["PUT"])
+def change_password(user_id: str):
+    """Change the password for a user."""
+    try:
+        user_data = request.get_json()
+        UserService.change_password(user_id, user_data)
+        return jsonify({"message": "Password changed successfully"}), 200
+    except UserNotFoundException as e:
+        return jsonify({"error": "User not found."}), 404
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
+@app.route("/api/users/<user_id>", methods=["DELETE"])
 def delete_user(user_id):
     try:
         UserService.delete_user(user_id)
-        return jsonify({'message': 'User deleted successfully'}), 200
+        return jsonify({"message": "User deleted successfully"}), 200
     except UserNotFoundException as e:
-        return jsonify({'error': str(e)}), 404
+        return jsonify({"error": str(e)}), 404
+
 
 # endregion
-if __name__ == '__main__':  # pragma: no cover.
+
+if __name__ == "__main__":  # pragma: no cover.
     app.run(debug=True)
