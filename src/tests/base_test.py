@@ -11,6 +11,23 @@ class BaseTest(unittest.TestCase):
         self.app = app.test_client()
         self.app.testing = True
 
+    def authenticate_moderator(self):
+        """
+        Helper method to authenticate a moderator
+        :return: token for the authenticated moderator
+        """
+        from src.app.models.User import UserType
+
+        moderator = self.register_user(
+            {"user_type": UserType.MODERATOR.value}
+        ).get_json()["user"]
+
+        # Authenticate the moderator
+        self.app.post(
+            "/api/users/login",
+            json={"email": moderator["email"], "password": "strongpassword123"},
+        )
+
     def create_post(self, community_id, post_data):
         """
         Helper method to create a post
@@ -108,7 +125,7 @@ class BaseTest(unittest.TestCase):
         }
         return self.app.post(f"/api/chat/{chat_id}/messages", json=json_obj)
 
-    def register_user(self, user_data: dict or None):
+    def register_user(self, user_data: dict or None = None):
         """
         Helper method to register a user
         :param user_data: request data for the user
@@ -123,6 +140,7 @@ class BaseTest(unittest.TestCase):
             ),  # Random age between 18 and 65 (inclusive
             "country": "USA",
             "town": "New York",
+            "zip_code": "10001",
             "tags": ["tech", "gaming"],
         }
 

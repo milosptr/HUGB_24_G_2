@@ -1,7 +1,14 @@
 import sys
 import os
 
+import jwt
+
+from src.app.exceptions.NotAuthorizedException import NotAuthorizedException
 from src.app.exceptions.UserWithEmailAlreadyExists import UserWithEmailAlreadyExists
+from src.app.models.User import UserType
+from src.app.server.create_app import create_app
+from src.app.server.decorators import login_required
+from src.app.server.utils import generate_jwt_token
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
@@ -38,7 +45,8 @@ from src.app.exceptions.UserNotFoundException import UserNotFoundException
 # This is our Flask application. In this project, we will keep this file relatively empty
 #  and move logic to the interface class or other classes
 
-app = Flask(__name__)
+
+app = create_app()
 
 
 # region Post Endpoints
@@ -52,6 +60,7 @@ def get_post(community_id: str, post_id: str):
 
 
 @app.route("/api/community/<community_id>/post", methods=["POST"])
+@login_required
 def create_post(community_id: str):
     try:
         post_data = request.json
@@ -66,6 +75,7 @@ def create_post(community_id: str):
 
 
 @app.route("/api/community/<community_id>/post/<post_id>", methods=["PUT"])
+@login_required
 def update_post(community_id: str, post_id: str):
     try:
         post_data = request.json
@@ -83,6 +93,7 @@ def update_post(community_id: str, post_id: str):
 
 
 @app.route("/api/community/<community_id>/post/<post_id>", methods=["DELETE"])
+@login_required
 def delete_post(community_id: str, post_id: str):
     try:
         PostService.delete_post(post_id)
@@ -116,6 +127,7 @@ def get_comment_by_id(community_id: str, post_id: str, id: str):
 
 
 @app.route("/api/community/<community_id>/post/<post_id>/comment", methods=["POST"])
+@login_required
 def create_comment(community_id: str, post_id: str):
     try:
         comment_data = request.json
@@ -142,6 +154,7 @@ def create_comment(community_id: str, post_id: str):
 @app.route(
     "/api/community/<community_id>/post/<post_id>/comment/<id>", methods=["DELETE"]
 )
+@login_required
 def delete_comment(community_id: str, post_id: str, id: str):
     try:
         CommentService.delete_comment(id)
@@ -151,6 +164,7 @@ def delete_comment(community_id: str, post_id: str, id: str):
 
 
 @app.route("/api/community/create", methods=["POST"])
+@login_required
 def create_community():
     try:
         community_data = request.json
@@ -178,6 +192,7 @@ def get_community_by_id(community_id: str):
 
 
 @app.route("/api/community/<community_id>", methods=["PUT"])
+@login_required
 def update_community(community_id: str):
 
     try:
@@ -229,6 +244,7 @@ def get_comment_likes(community_id: str, post_id: str, comment_id: str):
 
 
 @app.route("/api/community/<community_id>/post/<post_id>/like", methods=["POST"])
+@login_required
 def like_post(community_id: str, post_id: str):
     try:
         data = request.json
@@ -241,6 +257,7 @@ def like_post(community_id: str, post_id: str):
 
 
 @app.route("/api/community/<community_id>/post/<post_id>/unlike", methods=["POST"])
+@login_required
 def unlike_post(community_id: str, post_id: str):
     try:
         data = request.json
@@ -256,6 +273,7 @@ def unlike_post(community_id: str, post_id: str):
     "/api/community/<community_id>/post/<post_id>/comment/<comment_id>/like",
     methods=["POST"],
 )
+@login_required
 def like_comment(community_id: str, post_id: str, comment_id: str):
     try:
         data = request.json
@@ -271,6 +289,7 @@ def like_comment(community_id: str, post_id: str, comment_id: str):
     "/api/community/<community_id>/post/<post_id>/comment/<comment_id>/unlike",
     methods=["POST"],
 )
+@login_required
 def unlike_comment(community_id: str, post_id: str, comment_id: str):
     try:
         data = request.json
@@ -387,6 +406,7 @@ def delete_message(chat_id: str, message_id: str):
 
 
 @app.route("/api/matches/<string:user_id>", methods=["GET"])
+@login_required
 def get_potential_matches(user_id: str):
     """
     Get potential matches for a user.
@@ -414,6 +434,7 @@ def get_potential_matches(user_id: str):
 @app.route(
     "/api/matches/<string:user_id>/swipe-right/<string:target_id>", methods=["POST"]
 )
+@login_required
 def swipe_right(user_id: str, target_id: str):
     """
     Handle user swiping right (expressing interest).
@@ -442,6 +463,7 @@ def swipe_right(user_id: str, target_id: str):
 @app.route(
     "/api/matches/<string:user_id>/swipe-left/<string:target_id>", methods=["POST"]
 )
+@login_required
 def swipe_left(user_id: str, target_id: str):
     """
     Handle user swiping left (dismissing).
@@ -468,6 +490,7 @@ def swipe_left(user_id: str, target_id: str):
 
 
 @app.route("/api/matches/<string:user_id>/check/<string:target_id>", methods=["GET"])
+@login_required
 def check_if_matched(user_id: str, target_id: str):
     """
     Check if two users have matched.
@@ -512,6 +535,7 @@ def check_if_matched(user_id: str, target_id: str):
 def register_user():
     try:
         user_data = request.get_json()
+        user_type = user_data.get("user_type", UserType.USER.value)
         user = UserService.register_user(
             user_data["username"],
             user_data["email"],
@@ -520,6 +544,8 @@ def register_user():
             user_data["country"],
             user_data["town"],
             user_data["tags"],
+            user_data["zip_code"],
+            user_type,
         )
         return (
             jsonify(
@@ -538,17 +564,23 @@ def login_user():
     try:
         user_data = request.get_json()
         user = UserService.authenticate_user(user_data["email"], user_data["password"])
-        return (
-            jsonify(
-                {"message": "User authenticated successfully", "user": user.to_json()}
-            ),
-            200,
+        token = generate_jwt_token(app, user.id)
+
+        response = jsonify(
+            {"message": "User authenticated successfully", "user": user.to_json()}
         )
+
+        # Set the token in a secure HTTP-only cookie
+        response.set_cookie(
+            "token", token, httponly=True, secure=True, samesite="Strict"
+        )
+        return response, 200
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 
 
 @app.route("/api/users/<user_id>", methods=["PUT"])
+@login_required
 def update_user(user_id):
     try:
         user_data = request.get_json()
@@ -561,26 +593,33 @@ def update_user(user_id):
         return jsonify({"error": str(e)}), 404
 
 
-@app.route("/api/users/<user_id>/change-password", methods=["PUT"])
-def change_password(user_id: str):
+@app.route("/api/users/change-password", methods=["POST"])
+def change_password():
     """Change the password for a user."""
     try:
         user_data = request.get_json()
-        UserService.change_password(user_id, user_data)
+        UserService.change_password(user_data)
         return jsonify({"message": "Password changed successfully"}), 200
-    except UserNotFoundException as e:
+    except UserNotFoundException:
         return jsonify({"error": "User not found."}), 404
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 
 
 @app.route("/api/users/<user_id>", methods=["DELETE"])
+@login_required
 def delete_user(user_id):
     try:
-        UserService.delete_user(user_id)
+        # Get the user_id from the token
+        token = request.cookies.get("token")
+        data = jwt.decode(token, app.config["SECRET_KEY"], algorithms=["HS256"])
+        auth_user_id = data["user_id"]
+        UserService.delete_user(user_id, auth_user_id)
         return jsonify({"message": "User deleted successfully"}), 200
     except UserNotFoundException as e:
         return jsonify({"error": str(e)}), 404
+    except NotAuthorizedException as e:
+        return jsonify({"error": str(e)}), 403
 
 
 # endregion
