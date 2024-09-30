@@ -103,7 +103,7 @@ class UserService:
         Changes the user's password.
         :param user_id: str - the user's ID
         :param request: - the request object containing the old and new password
-        :return: bool - True if the password was changed successfully, False otherwise
+        :return: Returns bool if the password was changed successfully, otherwise raise an error
         """
         users = DataService.load(User)
 
