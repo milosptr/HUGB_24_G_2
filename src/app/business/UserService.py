@@ -22,7 +22,6 @@ class UserService:
     def hash_password(password):
         """
         Hashes a password using bcrypt.
-        :param decode: bool - whether to decode the hashed password to a string
         :param password: str - password to hash
         :return: str - hashed password
         """
