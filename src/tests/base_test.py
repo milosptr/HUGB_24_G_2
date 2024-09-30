@@ -1,4 +1,8 @@
+import math
+import random
 import unittest
+import uuid
+
 from src.app import app
 
 
@@ -14,7 +18,7 @@ class BaseTest(unittest.TestCase):
         :param post_data: request data for the post
         :return: created post response
         """
-        return self.app.post(f'/api/community/{community_id}/post', json=post_data)
+        return self.app.post(f"/api/community/{community_id}/post", json=post_data)
 
     def create_comment(self, community_id, post_id, comment_data):
         """
@@ -24,8 +28,9 @@ class BaseTest(unittest.TestCase):
         :param comment_data: request data for the comment
         :return: created comment response
         """
-        return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment', json=comment_data)
-
+        return self.app.post(
+            f"/api/community/{community_id}/post/{post_id}/comment", json=comment_data
+        )
 
     def create_community(self, community_data):
         """
@@ -33,9 +38,15 @@ class BaseTest(unittest.TestCase):
         :param community_data: request data for the community
         :return: created community response
         """
-        return self.app.post('/api/community/create', json=community_data)
+        return self.app.post("/api/community/create", json=community_data)
 
-    def create_like(self, community_id: str, post_id: str or None, comment_id: str or None, user_id: str):
+    def create_like(
+        self,
+        community_id: str,
+        post_id: str or None,
+        comment_id: str or None,
+        user_id: str,
+    ):
         """
         Helper method to create a like
         :param community_id: str ID of the community
@@ -45,12 +56,24 @@ class BaseTest(unittest.TestCase):
         :return: created like response
         """
         if post_id:
-            return self.app.post(f'/api/community/{community_id}/post/{post_id}/like', json={'user_id': user_id})
+            return self.app.post(
+                f"/api/community/{community_id}/post/{post_id}/like",
+                json={"user_id": user_id},
+            )
         if comment_id:
-            return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment/{comment_id}/like', json={'user_id': user_id})
+            return self.app.post(
+                f"/api/community/{community_id}/post/{post_id}/comment/{comment_id}/like",
+                json={"user_id": user_id},
+            )
         return None
 
-    def remove_like(self, community_id: str, post_id: str or None, comment_id: str or None, user_id: str):
+    def remove_like(
+        self,
+        community_id: str,
+        post_id: str or None,
+        comment_id: str or None,
+        user_id: str,
+    ):
         """
         Helper method to remove a like
         :param community_id: str ID of the community
@@ -60,9 +83,15 @@ class BaseTest(unittest.TestCase):
         :return: removed like response
         """
         if post_id:
-            return self.app.post(f'/api/community/{community_id}/post/{post_id}/unlike', json={'user_id': user_id})
+            return self.app.post(
+                f"/api/community/{community_id}/post/{post_id}/unlike",
+                json={"user_id": user_id},
+            )
         if comment_id:
-            return self.app.post(f'/api/community/{community_id}/post/{post_id}/comment/{comment_id}/unlike', json={'user_id': user_id})
+            return self.app.post(
+                f"/api/community/{community_id}/post/{post_id}/comment/{comment_id}/unlike",
+                json={"user_id": user_id},
+            )
         return None
 
     def post_message(self, chat_id: str, id: str = None):
@@ -72,9 +101,33 @@ class BaseTest(unittest.TestCase):
         """
 
         json_obj = {
-            'sender_id': '20f5a4d5-70d2-4e37-961e-91792d1f283a',
-            'receiver_id': '5587f4c0-0cd3-455e-9602-054b87d93824',
-            'content': 'Hello, friend!',
-            'id': id
+            "sender_id": "20f5a4d5-70d2-4e37-961e-91792d1f283a",
+            "receiver_id": "5587f4c0-0cd3-455e-9602-054b87d93824",
+            "content": "Hello, friend!",
+            "id": id,
         }
-        return self.app.post(f'/api/chat/{chat_id}/messages', json=json_obj)
+        return self.app.post(f"/api/chat/{chat_id}/messages", json=json_obj)
+
+    def register_user(self, user_data: dict or None):
+        """
+        Helper method to register a user
+        :param user_data: request data for the user
+        :return: registered user response
+        """
+        default_data = {
+            "username": f"john_doe_{uuid.uuid4()}",
+            "email": f"test_{uuid.uuid4()}@example.com",
+            "password": "strongpassword123",
+            "age": math.floor(
+                18 + (65 - 18) * random.random()
+            ),  # Random age between 18 and 65 (inclusive
+            "country": "USA",
+            "town": "New York",
+            "tags": ["tech", "gaming"],
+        }
+
+        # Merge the default data with the user data
+        if user_data:
+            default_data = {**default_data, **user_data}
+
+        return self.app.post("/api/users/register", json=default_data)
