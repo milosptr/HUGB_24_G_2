@@ -23,7 +23,6 @@ class UserService:
     def hash_password(password):
         """
         Hashes a password using bcrypt.
-        :param decode: bool - whether to decode the hashed password to a string
         :param password: str - password to hash
         :return: str - hashed password
         """
@@ -126,7 +125,7 @@ class UserService:
         """
         Changes the user's password.
         :param request: - the request object containing the old and new password
-        :return: bool - True if the password was changed successfully, False otherwise
+        :return: Returns bool if the password was changed successfully, otherwise raise an error
         """
         users = DataService.load(User)
 
