@@ -3,6 +3,10 @@ from src.tests.base_test import BaseTest
 
 
 class TestPostService(BaseTest):
+    def setUp(self):
+        super().setUp()
+        self.authenticate_moderator()
+
     def test_create_post_success(self):
         # Define the post data to be sent in the request
         post_data = {

@@ -1,4 +1,15 @@
 import uuid
+from enum import Enum
+
+
+class UserType(Enum):
+    """
+    Represents the type of user.
+    """
+
+    USER = 1
+    MODERATOR = 2
+    ADMIN = 3
 
 
 class User:
@@ -6,7 +17,19 @@ class User:
     Represents a user in the system.
     """
 
-    def __init__(self, username, email, password, age, country, town, tags, id=None):
+    def __init__(
+        self,
+        username,
+        email,
+        password,
+        age,
+        country,
+        town,
+        zip_code,
+        tags,
+        user_type=UserType.USER.value,
+        id=None,
+    ):
         self.id = id if id is not None else str(uuid.uuid4())
         self.username = username
         self.email = email
@@ -14,7 +37,9 @@ class User:
         self.age = age
         self.country = country
         self.town = town
+        self.zip = zip_code
         self.tags = tags
+        self.type = user_type
 
     def to_json(self):
         """
@@ -27,7 +52,9 @@ class User:
             "age": self.age,
             "country": self.country,
             "town": self.town,
+            "zip": self.zip,
             "tags": ",".join(self.tags),  # Save tags as a comma-separated string
+            "type": self.type,
         }
 
     @classmethod
@@ -43,5 +70,7 @@ class User:
             age=int(data["age"]),
             country=data["country"],
             town=data["town"],
+            zip_code=data["zip"],
             tags=data["tags"].split(","),
+            user_type=int(data["type"]),
         )

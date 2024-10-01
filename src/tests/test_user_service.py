@@ -4,6 +4,10 @@ from src.tests.base_test import BaseTest
 
 
 class TestUserService(BaseTest):
+    def setUp(self):
+        """Cleanup the data before each test."""
+        super().setUp()
+
     def test_get_user_by_id_exception(self):
         """Test getting a user by ID that does not exist."""
         from src.app.business.UserService import UserService
@@ -24,7 +28,7 @@ class TestUserService(BaseTest):
 
     def test_register_user_success(self):
         """Test successful registration of a new user via the API."""
-        response = self.register_user(None)
+        response = self.register_user()
 
         self.assertEqual(response.status_code, 201)
         self.assertIn("User registered successfully", response.get_data(as_text=True))
@@ -85,9 +89,18 @@ class TestUserService(BaseTest):
             response.get_data(as_text=True),
         )
 
+        # Missing zip
+        response = self.register_user({"zip_code": ""})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            "ZIP is required.",
+            response.get_data(as_text=True),
+        )
+
     def test_user_with_email_already_exists(self):
         """Test registration of a user with an email that already exists."""
-        response = self.register_user(None)
+        response = self.register_user()
         user_email = response.get_json()["user"]["email"]
 
         response = self.register_user({"email": user_email})
@@ -117,16 +130,23 @@ class TestUserService(BaseTest):
 
         response = self.register_user({"password": "strongpassword123"})
         user_id = response.get_json()["user"]["id"]
+        user_email = response.get_json()["user"]["email"]
+
+        # Authenticate the user
+        self.app.post(
+            "/api/users/login",
+            json={"email": user_email, "password": "strongpassword123"},
+        )
 
         # Update the user's profile age and town
-        updated_data = {"age": 26, "town": "Los Angeles"}
+        updated_data = {"age": 123, "town": "Reykjavik", "country": "Iceland"}
         response = self.app.put(f"/api/users/{user_id}", json=updated_data)
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("User updated successfully", response.get_data(as_text=True))
 
         # Sending in the password shouldn't update the password
-        updated_data = {"age": 26, "password": "newpassword1234"}
+        updated_data = {"age": 123, "password": "newpassword1234"}
         response = self.app.put(f"/api/users/{user_id}", json=updated_data)
 
         user = UserService.get_user_by_id(user_id)
@@ -136,6 +156,16 @@ class TestUserService(BaseTest):
 
     def test_update_non_existing_user(self):
         """Test updating a user that does not exist."""
+        response = self.register_user({"password": "strongpassword123"})
+        user_email = response.get_json()["user"]["email"]
+
+        # Authenticate the user
+        self.app.post(
+            "/api/users/login",
+            json={"email": user_email, "password": "strongpassword123"},
+        )
+
+        # non-existing user
         uid = str(uuid.uuid4())
         response = self.app.put(f"/api/users/{uid}", json={})
         self.assertEqual(response.status_code, 404)
@@ -145,15 +175,15 @@ class TestUserService(BaseTest):
         """Test successful change of user password"""
         # Register a new user
         response = self.register_user({"password": "strongpassword123"})
-        user_id = response.get_json()["user"]["id"]
         user_email = response.get_json()["user"]["email"]
 
         # Change the user's password
         data = {
+            "email": user_email,
             "old_password": "strongpassword123",
             "new_password": "newpassword123",
         }
-        response = self.app.put(f"/api/users/{user_id}/change-password", json=data)
+        response = self.app.post("/api/users/change-password", json=data)
         self.assertEqual(response.status_code, 200)
         self.assertIn("Password changed successfully", response.get_data(as_text=True))
 
@@ -169,14 +199,14 @@ class TestUserService(BaseTest):
 
     def test_changing_password_invalid_fields(self):
         """Test changing password with invalid fields"""
-        response = self.register_user(None)
-        user_id = response.get_json()["user"]["id"]
+        response = self.register_user()
+        user_email = response.get_json()["user"]["email"]
 
         # Change the user's password with missing fields
         data = {
             "old_password": "strongpassword123",
         }
-        response = self.app.put(f"/api/users/{user_id}/change-password", json=data)
+        response = self.app.post("/api/users/change-password", json=data)
         self.assertEqual(response.status_code, 400)
         self.assertIn(
             "Invalid request. Missing required fields.", response.get_data(as_text=True)
@@ -186,7 +216,7 @@ class TestUserService(BaseTest):
         data = {
             "new_password": "newpassword123",
         }
-        response = self.app.put(f"/api/users/{user_id}/change-password", json=data)
+        response = self.app.post("/api/users/change-password", json=data)
         self.assertEqual(response.status_code, 400)
         self.assertIn(
             "Invalid request. Missing required fields.", response.get_data(as_text=True)
@@ -194,27 +224,39 @@ class TestUserService(BaseTest):
 
         # Invalid old password
         data = {
+            "email": user_email,
             "old_password": "wrongpassword",
             "new_password": "newpassword123",
         }
-        response = self.app.put(f"/api/users/{user_id}/change-password", json=data)
+        response = self.app.post("/api/users/change-password", json=data)
         self.assertEqual(response.status_code, 400)
         self.assertIn("Invalid old password.", response.get_data(as_text=True))
 
         # User not found
         data = {
+            "email": f"{uuid.uuid4()}@example.com",
             "old_password": "strongpassword123",
             "new_password": "newpassword123",
         }
-        response = self.app.put(
-            f"/api/users/{str(uuid.uuid4())}/change-password", json=data
-        )
+        response = self.app.post("/api/users/change-password", json=data)
         self.assertEqual(response.status_code, 404)
         self.assertIn("User not found.", response.get_data(as_text=True))
 
-    def test_delete_user_success(self):
-        """Test successful deletion of a user via the API."""
-        response = self.register_user(None)
+    def test_delete_user_success_as_moderator(self):
+        """Test successful deletion of a user as a moderator via the API."""
+        from src.app.models.User import UserType
+
+        moderator = self.register_user(
+            {"user_type": UserType.MODERATOR.value}
+        ).get_json()["user"]
+
+        # Authenticate the moderator
+        self.app.post(
+            "/api/users/login",
+            json={"email": moderator["email"], "password": "strongpassword123"},
+        )
+
+        response = self.register_user()
         user_id = response.get_json()["user"]["id"]
 
         response = self.app.delete(f"/api/users/{user_id}")
@@ -222,8 +264,58 @@ class TestUserService(BaseTest):
         self.assertEqual(response.status_code, 200)
         self.assertIn("User deleted successfully", response.get_data(as_text=True))
 
-    def test_delete_non_existing_user(self):
+    def test_delete_your_account(self):
+        """Test successful deletion of a user's own account via the API."""
+        user = self.register_user()
+        user_id = user.get_json()["user"]["id"]
+        user_email = user.get_json()["user"]["email"]
+
+        # Authenticate the moderator
+        self.app.post(
+            "/api/users/login",
+            json={"email": user_email, "password": "strongpassword123"},
+        )
+
+        response = self.app.delete(f"/api/users/{user_id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("User deleted successfully", response.get_data(as_text=True))
+
+    def test_delete_user_as_random_user(self):
+        """Test deleting a user as a random user. Should result in not authorized 403."""
+        random_user = self.register_user().get_json()["user"]
+
+        user = self.register_user()
+        user_id = user.get_json()["user"]["id"]
+
+        # Authenticate the moderator
+        self.app.post(
+            "/api/users/login",
+            json={"email": random_user["email"], "password": "strongpassword123"},
+        )
+
+        response = self.app.delete(f"/api/users/{user_id}")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertIn(
+            "You are not authorized to delete this user.",
+            response.get_data(as_text=True),
+        )
+
+    def test_delete_non_existing_user_as_moderator(self):
         """Test deleting a user that does not exist."""
+        from src.app.models.User import UserType
+
+        moderator = self.register_user(
+            {"user_type": UserType.MODERATOR.value}
+        ).get_json()["user"]
+
+        # Authenticate the moderator
+        self.app.post(
+            "/api/users/login",
+            json={"email": moderator["email"], "password": "strongpassword123"},
+        )
+
         uid = str(uuid.uuid4())
         response = self.app.delete(f"/api/users/{uid}")
         self.assertEqual(response.status_code, 404)
@@ -231,7 +323,7 @@ class TestUserService(BaseTest):
 
     def test_authenticate_user_incorrect_password(self):
         """Test authentication of a user with incorrect password."""
-        response = self.register_user(None)
+        response = self.register_user()
         user_email = response.get_json()["user"]["email"]
 
         # Try to authenticate with the wrong password

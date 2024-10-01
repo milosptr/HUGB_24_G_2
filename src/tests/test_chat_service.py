@@ -7,6 +7,11 @@ from src.tests.base_test import BaseTest
 class TestChatService(BaseTest):
     """Unit tests for the chat service"""
 
+    def setUp(self):
+        """Set up the test client and test data for the tests"""
+        super().setUp()
+        self.authenticate_moderator()
+
     def test_create_chat_successfully(self):
         """Test creating a chat successfully"""
         # Arrange

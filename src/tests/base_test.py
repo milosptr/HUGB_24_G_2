@@ -8,8 +8,26 @@ from src.app import app
 
 class BaseTest(unittest.TestCase):
     def setUp(self):
+        self.clean_up()
         self.app = app.test_client()
         self.app.testing = True
+
+    def authenticate_moderator(self):
+        """
+        Helper method to authenticate a moderator
+        :return: token for the authenticated moderator
+        """
+        from src.app.models.User import UserType
+
+        moderator = self.register_user(
+            {"user_type": UserType.MODERATOR.value}
+        ).get_json()["user"]
+
+        # Authenticate the moderator
+        self.app.post(
+            "/api/users/login",
+            json={"email": moderator["email"], "password": "strongpassword123"},
+        )
 
     def create_post(self, community_id, post_data):
         """
@@ -108,7 +126,7 @@ class BaseTest(unittest.TestCase):
         }
         return self.app.post(f"/api/chat/{chat_id}/messages", json=json_obj)
 
-    def register_user(self, user_data: dict or None):
+    def register_user(self, user_data: dict or None = None):
         """
         Helper method to register a user
         :param user_data: request data for the user
@@ -123,6 +141,7 @@ class BaseTest(unittest.TestCase):
             ),  # Random age between 18 and 65 (inclusive
             "country": "USA",
             "town": "New York",
+            "zip_code": "10001",
             "tags": ["tech", "gaming"],
         }
 
@@ -131,3 +150,29 @@ class BaseTest(unittest.TestCase):
             default_data = {**default_data, **user_data}
 
         return self.app.post("/api/users/register", json=default_data)
+
+    def clean_up(self):
+        """
+        Helper method to clean up the database
+        """
+        from src.app.business.DataService import DataService
+        from src.app.models import (
+            User,
+            Community,
+            Post,
+            Comment,
+            Like,
+            Chat,
+            Message,
+            Match,
+        )
+
+        # Clean up all the data
+        DataService.delete_all(User.User)
+        DataService.delete_all(Community.Community)
+        DataService.delete_all(Post.Post)
+        DataService.delete_all(Comment.Comment)
+        DataService.delete_all(Like.Like)
+        DataService.delete_all(Chat.Chat)
+        DataService.delete_all(Message.Message)
+        DataService.delete_all(Match.Match)
