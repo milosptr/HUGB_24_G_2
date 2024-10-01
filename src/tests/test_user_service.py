@@ -4,6 +4,10 @@ from src.tests.base_test import BaseTest
 
 
 class TestUserService(BaseTest):
+    def setUp(self):
+        """Cleanup the data before each test."""
+        super().setUp()
+
     def test_get_user_by_id_exception(self):
         """Test getting a user by ID that does not exist."""
         from src.app.business.UserService import UserService

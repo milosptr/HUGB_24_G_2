@@ -8,6 +8,7 @@ from src.app import app
 
 class BaseTest(unittest.TestCase):
     def setUp(self):
+        self.clean_up()
         self.app = app.test_client()
         self.app.testing = True
 
@@ -149,3 +150,29 @@ class BaseTest(unittest.TestCase):
             default_data = {**default_data, **user_data}
 
         return self.app.post("/api/users/register", json=default_data)
+
+    def clean_up(self):
+        """
+        Helper method to clean up the database
+        """
+        from src.app.business.DataService import DataService
+        from src.app.models import (
+            User,
+            Community,
+            Post,
+            Comment,
+            Like,
+            Chat,
+            Message,
+            Match,
+        )
+
+        # Clean up all the data
+        DataService.delete_all(User.User)
+        DataService.delete_all(Community.Community)
+        DataService.delete_all(Post.Post)
+        DataService.delete_all(Comment.Comment)
+        DataService.delete_all(Like.Like)
+        DataService.delete_all(Chat.Chat)
+        DataService.delete_all(Message.Message)
+        DataService.delete_all(Match.Match)

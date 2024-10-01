@@ -9,9 +9,7 @@ from src.tests.base_test import BaseTest
 class TestMatchService(BaseTest):
     def setUp(self):
         """Set up the test client and initialize the state."""
-        self.app = app.test_client()  # Set up Flask test client
-        self.app.testing = True  # Enable testing mode
-        self.clean_up_matches()
+        super().setUp()
         self.authenticate_moderator()
 
     def tearDown(self):
