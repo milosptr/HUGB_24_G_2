@@ -527,6 +527,78 @@ def check_if_matched(user_id: str, target_id: str):
         )
 
 
+@app.route("/api/matches/<string:user_id>/list", methods=["GET"])
+@login_required
+def get_match_list(user_id: str):
+    """
+    Get the match list for a user.
+    """
+    try:
+        match_list = MatchService.get_match_list(user_id)
+        return (
+            jsonify(
+                {
+                    "status": "success",
+                    "matches": [match.to_dict() for match in match_list],
+                }
+            ),
+            200,
+        )
+    except Exception as err:
+        return (
+            jsonify({"status": "error", "message": "An unexpected error occurred."}),
+            500,
+        )
+
+
+@app.route("/api/matches/<string:user_id>/block/<string:target_id>", methods=["POST"])
+@login_required
+def block_match(user_id: str, target_id: str):
+    """
+    Block a match.
+    """
+    try:
+        match = MatchService.block_match(user_id, target_id)
+        return (
+            jsonify(
+                {
+                    "status": "success",
+                    "message": "Match blocked successfully.",
+                    "match": match.to_dict(),
+                }
+            ),
+            200,
+        )
+    except MatchNotFoundException as err:
+        return jsonify({"status": "error", "message": str(err)}), 404
+    except Exception as err:
+        return (
+            jsonify({"status": "error", "message": "An unexpected error occurred."}),
+            500,
+        )
+
+
+@app.route("/api/matches/<string:user_id>/remove/<string:target_id>", methods=["DELETE"])
+@login_required
+def remove_match(user_id: str, target_id: str):
+    """
+    Remove a match.
+    """
+    try:
+        MatchService.remove_match(user_id, target_id)
+        return (
+            jsonify({"status": "success", "message": "Match removed successfully."}),
+            200,
+        )
+    except MatchNotFoundException as err:
+        return jsonify({"status": "error", "message": str(err)}), 404
+    except Exception as err:
+        return (
+            jsonify({"status": "error", "message": "An unexpected error occurred."}),
+            500,
+        )
+
+
 # endregion
 
 
