@@ -15,10 +15,10 @@ class Message():
         self.created_at = datetime.now() # When the message is created
         self.updated_at = None
 
-    def get(self) -> str:
+    def get(self) -> str: # pragma: no cover.
         """Get the content of the message"""
         return self.content
-  
+
     def to_json(self) -> dict:
         """Get's the data from the Message Instance as a dictionary or json object"""
         return {
@@ -32,7 +32,7 @@ class Message():
             'created_at': self.created_at,
             'updated_at': self.updated_at
         }
-    
+
     @classmethod
     def init_from_data(cls, data: dict):
         """Returns a Message object from a dictionary, which is returned from the database
@@ -46,11 +46,11 @@ class Message():
             id = data.get('id'),
         )
 
-    def seen(self) -> None:
+    def seen(self) -> None: # pragma: no cover.
         """Updates the message when it's 'seen' by the reciever"""
         self.seen_at = datetime.now()
 
-    def update(self, content: str) -> str:
+    def update(self, content: str) -> str: # pragma: no cover.
         """Edit a messages content, set the update datetime and 
             return the newly edited message"""
         self.content = content

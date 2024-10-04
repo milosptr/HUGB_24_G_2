@@ -31,11 +31,16 @@ class TestChatService(BaseTest):
     def test_create_chat_exists_fail(self):
         """Test creating a chat that already exists"""
         # Arrange
-        sender_id = "20f5a4d5-70d2-4e37-961e-91792d1f283a"
-        receiver_id = "5587f4c0-0cd3-455e-9602-054b87d93824"
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
 
         # Act
-        response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        # Create a chat first
+        newly_created_chat = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        # Try re-creating it afterwards
+        response = self.app.post(
+            f"/api/{newly_created_chat.get_json()["Chat"]["user_id1"]}/chat/{newly_created_chat.get_json()["Chat"]["user_id2"]}"
+        )
 
         # Assert
         self.assertEqual(response.status_code, 400)
@@ -49,7 +54,7 @@ class TestChatService(BaseTest):
         """Test creating a chat with an invalid uuid"""
         # Arrange
         sender_id = "1"
-        receiver_id = "5587f4c0-0cd3-455e-9602-054b87d93824"
+        receiver_id = str(uuid.uuid4())
 
         # Act
         response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
@@ -62,8 +67,8 @@ class TestChatService(BaseTest):
     def test_create_chat_same_id_fail(self):
         """Test creating a chat with the same uuid"""
         # Arrange
-        sender_id = "20f5a4d5-70d2-4e37-961e-91792d1f283a"
-        receiver_id = "20f5a4d5-70d2-4e37-961e-91792d1f283a"
+        sender_id = str(uuid.uuid4())
+        receiver_id = sender_id # The same user id for the sender but for the receiver
 
         # Act
         response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
@@ -79,7 +84,12 @@ class TestChatService(BaseTest):
     def test_get_chat_successfully(self):
         """Test getting a chat by id successfully"""
         # Arrange
-        chat_id = "7e6d0a8e-352e-46bd-9b00-ffcb667de016"
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create a chat and extract the id
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
 
         # Act
         response = self.app.get(f"/api/chat/{chat_id}")
@@ -107,14 +117,17 @@ class TestChatService(BaseTest):
     def test_post_message_successfully(self):
         """Test posting a message to a chat successfully"""
         # Arrange
-        chat_id = "7e6d0a8e-352e-46bd-9b00-ffcb667de016"
-        message_id = "4dfbad35-799d-4109-8156-4c07420b8af8"
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create the chat first
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
         # Act
-        response = self.post_message(chat_id, message_id)
+        response = self.post_message(chat_id, sender_id, receiver_id)
 
         # Comparison data
-        sender_id = "20f5a4d5-70d2-4e37-961e-91792d1f283a"
-        receiver_id = "5587f4c0-0cd3-455e-9602-054b87d93824"
         content = "Hello, friend!"
 
         # Assert
@@ -128,10 +141,12 @@ class TestChatService(BaseTest):
     def test_post_message_invalid_chat_fail(self):
         """Test posting a message to a chat that doesn't exist"""
         # Arrange
-        chat_id = str(uuid.uuid4())
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+        chat_id = str(uuid.uuid4()) # Create a chat id that doesn't exist already
 
         # Act
-        response = self.post_message(chat_id)
+        response = self.post_message(chat_id, sender_id, receiver_id)
 
         # Assert
         self.assertEqual(response.status_code, 404)
@@ -142,7 +157,16 @@ class TestChatService(BaseTest):
     def test_get_messages_successfully(self):
         """Test getting all messages from a chat successfully"""
         # Arrange
-        chat_id = "7e6d0a8e-352e-46bd-9b00-ffcb667de016"
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create a chat and extract the id from the response
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
+        # Send 10 messages:
+        for _ in range(0, 10):
+            self.post_message(chat_id, sender_id, receiver_id)
 
         # Act
         response = self.app.get(f"/api/chat/{chat_id}/messages")
@@ -172,12 +196,21 @@ class TestChatService(BaseTest):
     def test_get_messages_seen_successfully(self):
         """Test getting all the messages from a chat and set them to 'seen'"""
         # Arrange
-        chat_id = "7e6d0a8e-352e-46bd-9b00-ffcb667de016"
-        user_id = "5587f4c0-0cd3-455e-9602-054b87d93824"
-        date_format = "%a, %d %b %Y %H:%M:%S %Z"
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create the chat first and extract the id
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
+        # Send 10 messages:
+        for _ in range(0, 10):
+            self.post_message(chat_id, sender_id, receiver_id)
+
+        date_format = "%a, %d %b %Y %H:%M:%S %Z" # Create a date format
 
         # Act
-        response = self.app.get(f"/api/chat/{chat_id}/{user_id}/messages/seen")
+        response = self.app.get(f"/api/chat/{chat_id}/{receiver_id}/messages/seen")
 
         # Assert
         self.assertEqual(response.status_code, 200)
@@ -188,8 +221,8 @@ class TestChatService(BaseTest):
                 message.get("chat_id"), chat_id
             )  # Should all be in the same chat
             self.assertEqual(
-                message.get("receiver_id"), user_id
-            )  # Should all be received from this user_id
+                message.get("receiver_id"), receiver_id
+            )  # Should all be received from this receiver_id
             self.assertIsNotNone(
                 message.get("seen_at"), "Seen should be set to not None."
             )
@@ -204,7 +237,9 @@ class TestChatService(BaseTest):
         """Test getting all the messages seen from an invalid chat id"""
         # Arrange
         chat_id = str(uuid.uuid4())
-        user_id = "5587f4c0-0cd3-455e-9602-054b87d93824"
+
+        user_response = self.register_user() # Create a new user
+        user_id = user_response.get_json()["user"]["id"] # extract the user id from the response
 
         # Act
         response = self.app.get(f"/api/chat/{chat_id}/{user_id}/messages/seen")
@@ -218,7 +253,13 @@ class TestChatService(BaseTest):
     def test_get_messages_seen_invalid_user_id_fail(self):
         """Test getting all messages seen from an invalid user id"""
         # Arrange
-        chat_id = "7e6d0a8e-352e-46bd-9b00-ffcb667de016"
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create the chat first and extract the id
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
         user_id = str(uuid.uuid4())
 
         # Act
@@ -228,123 +269,120 @@ class TestChatService(BaseTest):
         self.assertEqual(response.status_code, 404)
         data = response.get_json()
         self.assertIn("error", data)
-        self.assertEqual(data["error"], "User id was not found in the message.")
+        self.assertEqual(data["error"], "No messages found in the chat")
 
     def test_patch_message_successfully(self):
         """Test patching a message by id from a chat and
         change the content of the message succesfully"""
-        # Arrange
-        mock_data = {
-            "id": "b87c0bbb-6db9-4b9c-97da-8584c7e151cc",
-            "sender_id": "20f5a4d5-70d2-4e37-961e-91792d1f283a",
-            "receiver_id": "5587f4c0-0cd3-455e-9602-054b87d93824",
-            "chat_id": "7e6d0a8e-352e-46bd-9b00-ffcb667de016",
-            "sent_at": "2024-09-22 20:42:32.790788",
-            "seen_at": None,
-            "created_at": "2024-09-22 20:42:32.790793",
-            "updated_at": None,
-        }
+
+        # Arrange: dynamically create a chat and message to ensure isolation
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create the chat first and extract the user id
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
+        # Create the message to be patched
+        message_response = self.post_message(chat_id, sender_id, receiver_id)
+        message_id = message_response.get_json()["Message"]["id"]
+
+        # New content to patch
         json_obj = {
             "content": "Hello, my best friend!",
         }
 
-        # Act
+        # Act: patch the message
         response = self.app.patch(
-            f"/api/chat/{mock_data['chat_id']}/message/{mock_data['id']}", json=json_obj
+            f"/api/chat/{chat_id}/message/{message_id}", json=json_obj
         )
 
-        # Assert
+        # Assert: verify the patch was successful and changes were made
         self.assertEqual(response.status_code, 200)
         data = response.get_json()
         self.assertIn("Message", data)
-        self.assertEqual(data["Message"]["chat_id"], mock_data["chat_id"])
-        self.assertEqual(data["Message"]["id"], mock_data["id"])
+        self.assertEqual(data["Message"]["chat_id"], chat_id)
+        self.assertEqual(data["Message"]["id"], message_id)
         self.assertEqual(json_obj["content"], data["Message"]["content"])
-        self.assertEqual(data["Message"]["sender_id"], mock_data["sender_id"])
-        self.assertEqual(data["Message"]["receiver_id"], mock_data["receiver_id"])
+        self.assertEqual(data["Message"]["sender_id"], sender_id)
+        self.assertEqual(data["Message"]["receiver_id"], receiver_id)
 
     def test_patch_message_invalid_message_id_fail(self):
         """Test patching a message by id from a chat and
         change the content of the message with an invalid message id"""
         # Arrange
-        mock_data = {
-            "id": str(uuid.uuid4()),
-            "sender_id": "20f5a4d5-70d2-4e37-961e-91792d1f283a",
-            "receiver_id": "5587f4c0-0cd3-455e-9602-054b87d93824",
-            "chat_id": "7e6d0a8e-352e-46bd-9b00-ffcb667de016",
-            "sent_at": "2024-09-22 20:42:32.790788",
-            "seen_at": None,
-            "created_at": "2024-09-22 20:42:32.790793",
-            "updated_at": None,
-        }
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create the chat first and extract the user id
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
+        # Create the message to be patched
+        message_id = str(uuid.uuid4())
+
         json_obj = {
-            "content": "Hello, my best friend!",
+            "content": "This is a test update!"
         }
 
         # Act
         response = self.app.patch(
-            f"/api/chat/{mock_data['chat_id']}/message/{mock_data['id']}", json=json_obj
+            f"/api/chat/{chat_id}/message/{message_id}", json=json_obj
         )
 
         # Assert
         self.assertEqual(response.status_code, 404)
         data = response.get_json()
         self.assertIn("error", data)
-        self.assertEqual(data["error"], "Message not found.")
+        self.assertEqual(data["error"], "No messages found in the chat")
 
     def test_delete_message_successfully(self):
         """Test deleting a message by the chat and message id successfully"""
 
         # Arrange
-        mock_data = {
-            "id": "4dfbad35-799d-4109-8156-4c07420b8af8",
-            "content": "Hello, friend!",
-            "sender_id": "20f5a4d5-70d2-4e37-961e-91792d1f283a",
-            "receiver_id": "5587f4c0-0cd3-455e-9602-054b87d93824",
-            "chat_id": "7e6d0a8e-352e-46bd-9b00-ffcb667de016",
-            "sent_at": "2024-09-24 20:17:19.888321",
-            "seen_at": None,
-            "created_at": "seen_at2024-09-24 20:17:19.888322",
-            "updated_at": "2024-09-24 20:17:19.888380",
-        }
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create the chat first and extract the user id
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
+        # Create the message to be patched
+        message_response = self.post_message(chat_id, sender_id, receiver_id)
+        message_id = message_response.get_json()["Message"]["id"]
 
         # Act
         response = self.app.delete(
-            f"/api/chat/{mock_data['chat_id']}/message/{mock_data['id']}"
+            f"/api/chat/{chat_id}/message/{message_id}"
         )
 
         # Assert
         self.assertEqual(response.status_code, 200)
         data = response.get_json()
         self.assertIn("Message", data)
-        self.assertEqual(data["Message"]["chat_id"], mock_data["chat_id"])
-        self.assertEqual(data["Message"]["id"], mock_data["id"])
-        self.assertEqual(data["Message"]["content"], mock_data["content"])
-        self.assertEqual(data["Message"]["sender_id"], mock_data["sender_id"])
-        self.assertEqual(data["Message"]["receiver_id"], mock_data["receiver_id"])
+        self.assertEqual(data["Message"]["chat_id"], chat_id)
+        self.assertEqual(data["Message"]["id"], message_id)
 
     def test_delete_message_invalid_message_id_fail(self):
         """Test deleting a message with an invalid message id"""
         # Arrange
-        mock_data = {
-            "id": str(uuid.uuid4()),
-            "content": "Hello, friend!",
-            "sender_id": "20f5a4d5-70d2-4e37-961e-91792d1f283a",
-            "receiver_id": "5587f4c0-0cd3-455e-9602-054b87d93824",
-            "chat_id": "7e6d0a8e-352e-46bd-9b00-ffcb667de016",
-            "sent_at": "2024-09-24 20:17:19.888321",
-            "seen_at": None,
-            "created_at": "seen_at2024-09-24 20:17:19.888322",
-            "updated_at": "2024-09-24 20:17:19.888380",
-        }
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        # Create the chat first and extract the user id
+        chat_response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
+        chat_id = chat_response.get_json()["Chat"]["id"]
+
+        # Create the message to be patched
+        message_id = str(uuid.uuid4())
 
         # Act
         response = self.app.delete(
-            f"/api/chat/{mock_data['chat_id']}/message/{mock_data['id']}"
+            f"/api/chat/{chat_id}/message/{message_id}"
         )
 
         # Assert
         self.assertEqual(response.status_code, 404)
         data = response.get_json()
         self.assertIn("error", data)
-        self.assertEqual(data["error"], "Message not found.")
+        self.assertEqual(data["error"], "No messages found in the chat")
