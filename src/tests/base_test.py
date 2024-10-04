@@ -112,15 +112,15 @@ class BaseTest(unittest.TestCase):
             )
         return None
 
-    def post_message(self, chat_id: str, id: str = None):
+    def post_message(self, chat_id: str, sender_id: uuid, receiver_id: uuid, id: str = None):
         """
         Helper method to post a message to a chat, by it's chat id
         :param chat_id: str ID of the chat that we want to post the message to
         """
 
         json_obj = {
-            "sender_id": "20f5a4d5-70d2-4e37-961e-91792d1f283a",
-            "receiver_id": "5587f4c0-0cd3-455e-9602-054b87d93824",
+            "sender_id": sender_id,
+            "receiver_id": receiver_id,
             "content": "Hello, friend!",
             "id": id,
         }

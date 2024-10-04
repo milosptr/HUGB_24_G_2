@@ -30,6 +30,3 @@ class Chat():
             'id': self.id,
         }
 
-    def get_id(self) -> int:
-        """Returns the id of the chat between the two users"""
-        return self.id
