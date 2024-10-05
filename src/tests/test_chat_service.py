@@ -16,8 +16,13 @@ class TestChatService(BaseTest):
     def test_create_chat_successfully(self):
         """Test creating a chat successfully"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -36,8 +41,13 @@ class TestChatService(BaseTest):
     def test_create_chat_not_matched_fail(self):
         """Test creating a chat between users that are not matched"""
          # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Act
         # Try to create a chat between users that are NOT matched
@@ -54,8 +64,13 @@ class TestChatService(BaseTest):
     def test_create_chat_exists_fail(self):
         """Test creating a chat that already exists"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -81,7 +96,10 @@ class TestChatService(BaseTest):
         """Test creating a chat with an invalid uuid"""
         # Arrange
         sender_id = "1"
-        receiver_id = str(uuid.uuid4())
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -98,7 +116,10 @@ class TestChatService(BaseTest):
     def test_create_chat_same_id_fail(self):
         """Test creating a chat with the same uuid"""
         # Arrange
-        sender_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
         receiver_id = sender_id # The same user id for the sender but for the receiver
 
         # Act
@@ -115,8 +136,13 @@ class TestChatService(BaseTest):
     def test_get_chat_successfully(self):
         """Test getting a chat by id successfully"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -152,8 +178,13 @@ class TestChatService(BaseTest):
     def test_post_message_successfully(self):
         """Test posting a message to a chat successfully"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -180,8 +211,13 @@ class TestChatService(BaseTest):
     def test_post_message_invalid_chat_fail(self):
         """Test posting a message to a chat that doesn't exist"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -201,8 +237,13 @@ class TestChatService(BaseTest):
     def test_get_messages_successfully(self):
         """Test getting all messages from a chat successfully"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -244,8 +285,13 @@ class TestChatService(BaseTest):
     def test_get_messages_seen_successfully(self):
         """Test getting all the messages from a chat and set them to 'seen'"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -305,8 +351,13 @@ class TestChatService(BaseTest):
     def test_get_messages_seen_invalid_user_id_fail(self):
         """Test getting all messages seen from an invalid user id"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -332,8 +383,13 @@ class TestChatService(BaseTest):
         change the content of the message succesfully"""
 
         # Arrange: dynamically create a chat and message to ensure isolation
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -371,8 +427,13 @@ class TestChatService(BaseTest):
         """Test patching a message by id from a chat and
         change the content of the message with an invalid message id"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -404,8 +465,13 @@ class TestChatService(BaseTest):
         """Test deleting a message by the chat and message id successfully"""
 
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -434,8 +500,13 @@ class TestChatService(BaseTest):
     def test_delete_message_invalid_message_id_fail(self):
         """Test deleting a message with an invalid message id"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         # Match both users
         MatchService.swipe_right(sender_id, receiver_id)
@@ -462,8 +533,13 @@ class TestChatService(BaseTest):
     def test_post_community_chat_successfully(self):
         """Test creating a chat between two community members without having to be matched"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         ## Create a new community ##
         # Generate a unique community name using a UUID
@@ -516,8 +592,13 @@ class TestChatService(BaseTest):
     def test_post_community_chat_id_fail(self):
         """User id is not part of the community"""
         # Arrange
-        sender_id = str(uuid.uuid4())
-        receiver_id = str(uuid.uuid4())
+        sender_response = self.register_user()
+        self.assertEqual(sender_response.status_code, 201)
+        sender_id = sender_response.get_json()["user"]["id"]
+
+        receiver_response = self.register_user()
+        self.assertEqual(receiver_response.status_code, 201)
+        receiver_id = receiver_response.get_json()["user"]["id"]
 
         ## Create a new community ##
         # Generate a unique community name using a UUID
