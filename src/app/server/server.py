@@ -4,6 +4,8 @@ import os
 import jwt
 
 from src.app.exceptions.NotAuthorizedException import NotAuthorizedException
+from src.app.exceptions.UserIdAlreadyPartOfCommunity import UserIdAlreadyPartOfCommunity
+from src.app.exceptions.UserIdNotFoundInCommunity import UserIdNotFoundInCommunity
 from src.app.exceptions.UserWithEmailAlreadyExists import UserWithEmailAlreadyExists
 from src.app.models.User import UserType
 from src.app.server.create_app import create_app
@@ -101,6 +103,15 @@ def delete_post(community_id: str, post_id: str):
     except PostNotFoundException:
         return jsonify({"error": "Post not found"}), 404
 
+@app.route("/api/community/<community_id>/member/<user_id>", methods=["PUT"])
+@login_required
+def join_community(community_id: str, user_id: str):
+    """Join a community as a registered user, updates the members property of the community"""
+    try:
+        CommunityService.user_join_community(community_id, user_id)
+        return jsonify({"message": "User joined community successfully."}), 200
+    except UserIdAlreadyPartOfCommunity as error:
+        return jsonify({"error": str(error)}), 400
 
 # endregion
 
@@ -307,7 +318,7 @@ def unlike_comment(community_id: str, post_id: str, comment_id: str):
 # region Chat Endpoints
 @app.route("/api/<sender_id>/chat/<receiver_id>", methods=["POST"])
 def post_new_chat(sender_id: str, receiver_id: str):
-    """Post request to create a chat between two user ids and return the chat"""
+    """Post request to create a chat between two matched user ids and return the chat"""
     try:
         chat = ChatService.create_chat(sender_id, receiver_id)
         return jsonify({"Chat": chat.to_json()}), 200
@@ -316,6 +327,8 @@ def post_new_chat(sender_id: str, receiver_id: str):
     except ChatAlreadyExistsException as error:
         return jsonify({"error": str(error)}), 400
     except SameUserIdException as error:
+        return jsonify({"error": str(error)}), 400
+    except MatchNotFoundException as error:
         return jsonify({"error": str(error)}), 400
 
 
@@ -399,6 +412,20 @@ def delete_message(chat_id: str, message_id: str):
     except MessageNotFoundException as error:
         return jsonify({"error": str(error)}), 404
 
+@app.route("/api/<sender_id>/chat/<receiver_id>/community/<community_id>", methods=["POST"])
+def post_community_chat(sender_id: str, receiver_id: str, community_id: str):
+    """Create a chat between two community members, no match required"""
+    try:
+        chat = ChatService.create_community_chat(sender_id, receiver_id, community_id)
+        return jsonify({"Chat": chat.to_json()}), 200
+    except CommunityNotFoundException as _:
+        return jsonify({"error": "Community not found."}), 404
+    except ChatAlreadyExistsException as error:
+        return jsonify({"error": str(error)}), 400
+    except SameUserIdException as error:
+        return jsonify({"error": str(error)}), 400
+    except UserIdNotFoundInCommunity as error:
+        return jsonify({"error": str(error)}), 404
 
 # endregion
 
