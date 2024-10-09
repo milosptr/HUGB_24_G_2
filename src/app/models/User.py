@@ -29,6 +29,7 @@ class User:
         tags,
         user_type=UserType.USER.value,
         id=None,
+        min_tags_required=0 
     ):
         self.id = id if id is not None else str(uuid.uuid4())
         self.username = username
@@ -40,6 +41,7 @@ class User:
         self.zip = zip_code
         self.tags = tags
         self.type = user_type
+        self.min_tags_required = min_tags_required  
 
     def to_json(self):
         """
@@ -55,6 +57,7 @@ class User:
             "zip": self.zip,
             "tags": ",".join(self.tags),  # Save tags as a comma-separated string
             "type": self.type,
+            "min_tags_required": self.min_tags_required  
         }
 
     @classmethod
@@ -73,4 +76,5 @@ class User:
             zip_code=data["zip"],
             tags=data["tags"].split(","),
             user_type=int(data["type"]),
+            min_tags_required=int(data.get("min_tags_required", 0)) 
         )

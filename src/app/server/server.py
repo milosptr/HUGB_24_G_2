@@ -651,6 +651,36 @@ def login_user():
         return jsonify({"error": str(e)}), 400
 
 
+@app.route("/api/users/<user_id>/min-tags", methods=["PUT"])
+@login_required  # Ensure the user is logged in to make this change
+def update_min_tags(user_id):
+    """
+    Update the user's minimum tags required for matching.
+    """
+    try:
+        # Get the data from the request body
+        data = request.get_json()
+
+        # Extract the new minimum tags required from the request
+        min_tags_required = data.get("min_tags_required")
+        
+        # Validate that min_tags_required is provided and is a valid integer
+        if min_tags_required is None or not isinstance(min_tags_required, int):
+            return jsonify({"error": "min_tags_required must be a valid integer"}), 400
+        
+        # Use the UserService to update the user's min_tags_required
+        user = UserService.set_min_tags_for_matching(user_id, min_tags_required)
+        
+        # Return a success message with the updated user data
+        return jsonify({
+            "message": "Minimum tags required updated successfully",
+            "user": user.to_json()
+        }), 200
+    except UserNotFoundException as e:
+        return jsonify({"error": str(e)}), 404
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
 @app.route("/api/users/<user_id>", methods=["PUT"])
 @login_required
 def update_user(user_id):

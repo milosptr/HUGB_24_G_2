@@ -182,3 +182,20 @@ class UserService:
         if not zip_code:
             raise ValueError("ZIP is required.")
         return True
+
+
+    @staticmethod
+    def set_min_tags_for_matching(user_id, min_tags_required):
+        """
+        Updates the minimum number of tags a user requires for matching.
+        """
+        # Fetch the user by ID
+        user = UserService.get_user_by_id(user_id)
+
+        # Set the new minimum tags required value
+        user.min_tags_required = min_tags_required
+
+        # Save the updated user data
+        DataService.update(user)
+
+        return user
