@@ -1,6 +1,7 @@
 # Relative path: ..\app\business\DataService.py
 import csv
 import os
+import json
 
 
 class DataService:
@@ -27,6 +28,11 @@ class DataService:
 
         # Get model attributes as dictionary
         model_data = model_instance.__dict__
+
+        # Serialize lists as JSON strings
+        for key, value in model_data.items():
+            if isinstance(value, list):
+                model_data[key] = json.dumps(value)
 
         # Save data to CSV
         with open(file_path, mode="a", newline="") as file:
@@ -85,7 +91,13 @@ class DataService:
                 # Update row with model_instance data
                 for key in fieldnames:
                     if key in model_instance.__dict__:
-                        row[key] = str(model_instance.__dict__[key])
+                        value = model_instance.__dict__[key]
+                        # Loading correctly in lists from the json string if it's stored as a list
+                        # Otherwise store it as a string as normal
+                        if isinstance(value, list):
+                            row[key] = json.dumps(value)
+                        else:
+                            row[key] = str(value)
                 updated = True
                 break
 
