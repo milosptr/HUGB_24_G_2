@@ -19,30 +19,10 @@ before_script:
 
 test:
   script:
-    # Run the unittest suite with discovery mode
-    - python3 -m unittest discover -s tests -p "test_*.py" -v
+    # List the contents of the project directory for debugging
+    - ls -l $CI_PROJECT_DIR/src
+    - ls -l $CI_PROJECT_DIR/src/tests
+    # Run the unittest suite with discovery mode, adjusting to the new path
+    - python3 -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
   rules:
-    # Only run the test job on merge requests
     - if: $CI_MERGE_REQUEST_ID
-
-run:
-  script:
-    - pip install .
-    # Run your application or commands here
-
-pages:
-  script:
-    - pip install sphinx sphinx-rtd-theme
-    - cd doc
-    - make html
-    - mv build/html/ ../public/
-  artifacts:
-    paths:
-      - public
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
-deploy:
-  stage: deploy
-  script: echo "Define your deployment script!"
-  environment: production
