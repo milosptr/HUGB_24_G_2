@@ -29,4 +29,3 @@ class Chat():
             'user_id2': self.user_id2,
             'id': self.id,
         }
-

@@ -174,6 +174,86 @@ class TestCommunityService(BaseTest):
         self.assertEqual(response.status_code, 404)
         self.assertIn("Community not found", response.get_data(as_text=True))
 
+    def test_put_joining_community_successfully(self):
+        """Test that a user can join an existing community successfully"""
+        # Arrange
+        sender_id = str(uuid.uuid4())
+        receiver_id = str(uuid.uuid4())
+
+        ## Create a new community ##
+        # Generate a unique community name using a UUID
+        short_uid = str(uuid.uuid4())[:8]
+        unique_name = f"Test Community {short_uid}"
+        member_id = str(uuid.uuid4())
+        # Define the community data with the unique name
+        community_data = {
+            "name": unique_name,
+            "description": "This is a test community",
+            "tags": ["test", "community", "coding"],
+            "admins": [member_id],
+            "members": [member_id]
+        }
+
+        # Send a POST request to the endpoint
+        community_response = self.create_community(community_data)
+        self.assertEqual(community_response.status_code, 201)
+
+        response_data = community_response.get_json()
+        community_id = response_data["community"]["id"]
+
+        # Have both members join the same community
+        self.app.put(f"/api/community/{community_id}/member/{sender_id}")
+        self.app.put(f"/api/community/{community_id}/member/{receiver_id}")
+
+        # Now get the community again from the CSV with the updated users
+        updated_community_data = self.app.get(f"/api/community/{community_id}")
+        updated_response_data = updated_community_data.get_json()
+        updated_community_id = updated_response_data["id"]
+        updated_members = updated_response_data["members"]
+
+        # Assert
+        self.assertEqual(updated_community_data.status_code, 200)
+        # Ensure both members are now part of the community
+        self.assertIn(sender_id, updated_members)
+        self.assertIn(receiver_id, updated_members)
+        self.assertIn(member_id, updated_members)
+        self.assertEqual(updated_community_id, community_id)
+
+
+    def test_put_joining_community_already_exists_fail(self):
+        """Try joining a community you're already a part of"""
+        # Arrange
+        sender_id = str(uuid.uuid4())
+
+        ## Create a new community ##
+        # Generate a unique community name using a UUID
+        short_uid = str(uuid.uuid4())[:8]
+        unique_name = f"Test Community {short_uid}"
+        member_id = str(uuid.uuid4())
+        # Define the community data with the unique name
+        community_data = {
+            "name": unique_name,
+            "description": "This is a test community",
+            "tags": ["test", "community", "coding"],
+            "admins": [member_id],
+            "members": [member_id]
+        }
+
+        # Send a POST request to the endpoint
+        community_response = self.create_community(community_data)
+        self.assertEqual(community_response.status_code, 201)
+
+        response_data = community_response.get_json()
+        community_id = response_data["community"]["id"]
+
+        # The same member successfully joins but then trys to join again
+        self.app.put(f"/api/community/{community_id}/member/{sender_id}")
+        response_community = self.app.put(f"/api/community/{community_id}/member/{sender_id}")
+
+        # Assert
+        self.assertEqual(response_community.status_code, 400)
+        data = response_community.get_json()
+        self.assertIn("error", data)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,8 @@
 from src.app.models.Message import Message, uuid
 from src.app.models.Chat import Chat, List
 from src.app.business.DataService import DataService
+from src.app.business.MatchService import MatchService
+from src.app.business.CommunityService import CommunityService
 ## Exceptions
 from src.app.exceptions.UserIdNotFoundInMessage import UserIdNotFoundInMessage
 from src.app.exceptions.MessageNotFoundException import MessageNotFoundException
@@ -14,12 +16,15 @@ class ChatService:
 
     @staticmethod
     def create_chat(user_id1: str, user_id2: str) -> Chat:
-        """Creates a chat between two users and returns the chat when done"""
+        """Creates a chat between two users and returns the chat when done
+            users must be matched for them to create a chat"""
         # Validate the user IDs
         ChatService.__validate_uuid(user_id1, 'user_id1')
         ChatService.__validate_uuid(user_id2, 'user_id2')
         if user_id1 == user_id2:
             raise SameUserIdException('Same user Id was entered twice, must be unique.')
+        # Check if both users are matched
+        MatchService.check_match(user_id1, user_id2)
         # Create a set from the input user IDs
         user_set = {user_id1, user_id2}
         # check if these two users already have a chat
@@ -44,6 +49,33 @@ class ChatService:
             chat_user_set = {chat.user_id1, chat.user_id2}  # Set of chat user IDs
             if user_set == chat_user_set:
                 raise ChatAlreadyExistsException('A chat between these two users already exists.')
+
+    @staticmethod
+    def create_community_chat(user_id1: str, user_id2: str, community_id: str) -> Chat:
+        """Create a chat between two community members, no match required"""
+         # Validate the user IDs and the community id
+        ChatService.__validate_uuid(user_id1, 'user_id1')
+        ChatService.__validate_uuid(user_id2, 'user_id2')
+        ChatService.__validate_uuid(community_id, 'community_id')
+
+        if user_id1 == user_id2:
+            raise SameUserIdException('Same user Id was entered twice, must be unique.')
+
+        # Check if the users are part of the community and also checking if the community id exists
+        CommunityService.check_if_user_id_in_community(community_id, user_id1)
+        CommunityService.check_if_user_id_in_community(community_id, user_id2)
+
+        user_set = {user_id1, user_id2}
+        # check if these two users already have a chat
+        ChatService.__check_if_chat_exists(user_set)
+        # if not, then we can safely proceed to chat creation
+        new_chat = Chat(
+            user_id1,
+            user_id2
+        )
+        # Save the newly created chat
+        DataService.save(new_chat)
+        return new_chat
 
     @staticmethod
     def get_chat(chat_id: str) -> Chat:
