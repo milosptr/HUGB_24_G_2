@@ -1,0 +1,16 @@
+Scrum Master Selection
+
+To select the Scrum Master for this sprint, we used(as last time) a randomized method by spinning a wheel. Ragnar was chosen, ensuring a fair and unbiased selection process.
+
+Task Breakdown and User Story Assignment
+
+For task breakdown and user story selection, we continued to use our domain model as the foundation, focusing on components inherited from the core domain objects. This approach ensured alignment between our tasks and the key components of the project, resulting in a more structured development process.
+Previous sprint each team member was assigned a specific domain model component (e.g., User, Community, Likes, Matches, etc.). The assignments were again determined by spinning a wheel to maintain fairness. This helped clarify individual responsibilities and distribute the workload according to the project’s requirements.
+
+Development Process
+
+Once assigned a model, each member selected a user story that logically fit with their model’s responsibilities. For example, one member worked on User Registration, while another focused on Post Creation. We used functional requirements to break these user stories into smaller, manageable tasks, ensuring that each task aligned with our overall goals and made progress measurable.
+
+Avoiding Task Overlap
+
+As in the previous sprint, we worked actively on breaking down user stories to prevent overlapping tasks. This method helped streamline the workflow and prevented duplication of effort.
