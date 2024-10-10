@@ -1,0 +1,45 @@
+image: python:latest
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+before_script:
+  # Ensure Python and pip are installed and working
+  - python --version ; pip --version  # For debugging
+  - pip install virtualenv
+  # Set up the virtual environment
+  - virtualenv venv
+  - source venv/bin/activate
+  - pip install --upgrade pip  # Upgrade pip to the latest version
+  - pip install -r requirements.txt  # Install dependencies from requirements.txt
+
+test:
+  script:
+    # Run the unittest suite with discovery mode
+    - python3 -m unittest discover -s tests -p "test_*.py" -v
+
+run:
+  script:
+    - pip install .
+    # Run your application or commands here
+
+pages:
+  script:
+    - pip install sphinx sphinx-rtd-theme
+    - cd doc
+    - make html
+    - mv build/html/ ../public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy:
+  stage: deploy
+  script: echo "Define your deployment script!"
+  environment: production
