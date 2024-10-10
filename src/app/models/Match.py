@@ -4,7 +4,7 @@ import datetime
 class Match:
     def __init__(self, user_id: int, target_id: int, 
                  user_swiped_right: bool = False, target_swiped_right: bool = False, 
-                 status: str = "Pending", created_at: datetime.datetime = None, updated_at: datetime.datetime = None, id: str = None):
+                 status: str = "Pending", blocked: bool = False,  created_at: datetime.datetime = None, updated_at: datetime.datetime = None, id: str = None):
         """
         Initialize the Match object.
         """
@@ -14,6 +14,7 @@ class Match:
         self.user_swiped_right = user_swiped_right
         self.target_swiped_right = target_swiped_right
         self.status = status
+        self.blocked = blocked
         self.created_at = created_at if created_at else datetime.datetime.now()
         self.updated_at = updated_at if updated_at else datetime.datetime.now()
 
@@ -28,6 +29,7 @@ class Match:
             'user_swiped_right': self.user_swiped_right,
             'target_swiped_right': self.target_swiped_right,
             'status': self.status,
+            'blocked': self.blocked,
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat()
         }
@@ -44,6 +46,7 @@ class Match:
             user_swiped_right=data.get('user_swiped_right', False),
             target_swiped_right=data.get('target_swiped_right', False),
             status=data.get('status', 'Pending'),
+            blocked=data.get('blocked', False),
             created_at=datetime.datetime.fromisoformat(data['created_at']),
             updated_at=datetime.datetime.fromisoformat(data['updated_at'])
         )
