@@ -21,6 +21,9 @@ test:
   script:
     # Run the unittest suite with discovery mode
     - python3 -m unittest discover -s tests -p "test_*.py" -v
+  rules:
+    # Only run the test job on merge requests
+    - if: $CI_MERGE_REQUEST_ID
 
 run:
   script:
