@@ -1,0 +1,21 @@
+1. Choosing the Scrum Master
+
+Anna Linda was selected as the Scrum Master using "Spin the Wheel."
+
+2. Estimating and Choosing User Stories
+
+We estimated user stories using story points and prioritized the backlog. We chose the "Tags" model to improve maintainability and a story for matching users based on location using Geoapify.
+
+We also created a user story for adding comments: "As a developer, I want the code to be easy to read."
+
+3. Incorporating Location API (Geoapify)
+
+We integrated the Geoapify API to match users based on location.
+
+4. Reflecting on Review Feedback
+
+We addressed feedback from Group 3 by adding comprehensive comments and docstrings throughout the code.
+
+5. Breaking Down User Stories into Tasks
+
+User stories were broken into tasks and assigned based on expertise and workload.
