@@ -9,7 +9,7 @@ load_dotenv()
 class GeoService:
     def __init__(self, api_key=None):
         # Load API key from .env or use provided key
-        self.api_key = api_key or os.getenv('API_KEY')
+        self.api_key = api_key if api_key is not None else os.getenv('GEOAPIFY_API_KEY')
         self.base_url = "https://api.geoapify.com/v1/geocode/search"
 
     def get_location_by_country_zip(self, country=None, postal_code=None):
@@ -41,15 +41,18 @@ class GeoService:
             # Make the request to the Geoapify API
             response = requests.get(self.base_url, params=query_params)
             response.raise_for_status()  # Raise an exception for HTTP errors
+            data = response.json()
 
             # Parse the response and return matches
             data = response.json()
 
+
             # Check if there are results in the response
-            if 'features' not in data or not data['features']:
+            if 'results' in data and data['results']:
+                return data
+            else:
                 raise GeoServiceError(f"No matches found for country: {country} and postal code: {postal_code}")
 
-            return data
 
         except requests.exceptions.RequestException as e:
             # Raise a custom error in case of network issues or bad requests

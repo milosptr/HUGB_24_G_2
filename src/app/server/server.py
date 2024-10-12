@@ -1,5 +1,8 @@
 import sys
 import os
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
+
 import jwt
 
 from src.app.exceptions.GeoServiceException import GeoServiceError
@@ -12,7 +15,6 @@ from src.app.server.create_app import create_app
 from src.app.server.decorators import login_required
 from src.app.server.utils import generate_jwt_token
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from src.app.business.GeoService import GeoService
 from src.app.business.CommentService import CommentService

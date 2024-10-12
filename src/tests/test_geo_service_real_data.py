@@ -10,17 +10,18 @@ class TestGeoServiceRealData(unittest.TestCase):
 
         # Test with a real country and postal code
         country = "Iceland"
-        postal_code = "105"
+        postal_code = "170"
 
         try:
             result = service.get_location_by_country_zip(country=country, postal_code=postal_code)
 
             # Check if the result has features
-            if not result.get('features'):
-                print(f"No matches found for country: {country} and postal code: {postal_code}")
+            if 'results' not in result or not result['results']:
+                self.fail(f"No matches found for country: {country} and postal code: {postal_code}")
             else:
+                print("Test successful, result found.")
                 print(result)  # Print the actual results for inspection
-                self.assertIn('features', result)  # Check if 'features' is in the result
+                self.assertIn('results', result)  # Check if 'results' is in the result
 
         except GeoServiceError as e:
             # If the error is "no matches found", treat it as expected behavior for the test
