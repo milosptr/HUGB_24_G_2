@@ -1,6 +1,7 @@
 .idea
 .vscode
 .venv
+.env
 venv
 venv/
 /.coverage

@@ -1,8 +1,8 @@
 import sys
 import os
-
 import jwt
 
+from src.app.exceptions.GeoServiceException import GeoServiceError
 from src.app.exceptions.NotAuthorizedException import NotAuthorizedException
 from src.app.exceptions.UserIdAlreadyPartOfCommunity import UserIdAlreadyPartOfCommunity
 from src.app.exceptions.UserIdNotFoundInCommunity import UserIdNotFoundInCommunity
@@ -14,7 +14,7 @@ from src.app.server.utils import generate_jwt_token
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
-
+from src.app.business.GeoService import GeoService
 from src.app.business.CommentService import CommentService
 from src.app.business.LikeService import LikeService
 from src.app.business.PostService import PostService
@@ -173,7 +173,7 @@ def delete_comment(community_id: str, post_id: str, id: str):
     except CommentNotFoundException:
         return jsonify({"error": "Comment not found"}), 404
 
-
+# region Community endpoints
 @app.route("/api/community/create", methods=["POST"])
 @login_required
 def create_community():
@@ -753,5 +753,38 @@ def delete_user(user_id):
 
 # endregion
 
+# region GeoService Endpoints
+# Load environment variables from .env file
+from dotenv import load_dotenv
+load_dotenv()
+
+# Fetch the API key from the environment
+API_KEY = os.getenv("GEOAPIFY_API_KEY")
+
+# Initialize the GeoService with the API key
+geo_service = GeoService(api_key=API_KEY)
+
+@app.route("/api/geo/location", methods=["GET"])
+def get_location_by_country_zip():
+    """
+    Fetches locations based on country and/or postal code
+    Query Parameters:
+        - country: Country code (ISO 3166-1 alpha-2)
+        - postal_code: Postal code
+    """
+    try:
+        # Get query parameters
+        country = request.args.get("country")
+        postal_code = request.args.get("postal_code")
+        
+        # Fetch locations using GeoService
+        locations = geo_service.get_location_by_country_zip(country=country, postal_code=postal_code)
+        
+        return jsonify({"locations": locations}), 200
+    except GeoServiceError as e:
+        return jsonify({"error": str(e)}), 500
 if __name__ == "__main__":  # pragma: no cover.
     app.run(debug=True)
+
+
+
