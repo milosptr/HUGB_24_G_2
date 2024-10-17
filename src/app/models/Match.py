@@ -1,10 +1,20 @@
 import uuid
 import datetime
 
+
 class Match:
-    def __init__(self, user_id: int, target_id: int, 
-                 user_swiped_right: bool = False, target_swiped_right: bool = False, 
-                 status: str = "Pending", blocked: bool = False,  created_at: datetime.datetime = None, updated_at: datetime.datetime = None, id: str = None):
+    def __init__(
+        self,
+        user_id: str,
+        target_id: str,
+        user_swiped_right: bool = False,
+        target_swiped_right: bool = False,
+        status: str = "Pending",
+        blocked: bool = False,
+        created_at: datetime.datetime = None,
+        updated_at: datetime.datetime = None,
+        id: str = None,
+    ):
         """
         Initialize the Match object.
         """
@@ -23,15 +33,15 @@ class Match:
         Convert the Match object to a dictionary.
         """
         return {
-            'id': self.id,
-            'user_id': self.user_id,
-            'target_id': self.target_id,
-            'user_swiped_right': self.user_swiped_right,
-            'target_swiped_right': self.target_swiped_right,
-            'status': self.status,
-            'blocked': self.blocked,
-            'created_at': self.created_at.isoformat(),
-            'updated_at': self.updated_at.isoformat()
+            "id": self.id,
+            "user_id": self.user_id,
+            "target_id": self.target_id,
+            "user_swiped_right": self.user_swiped_right,
+            "target_swiped_right": self.target_swiped_right,
+            "status": self.status,
+            "blocked": self.blocked,
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
         }
 
     @classmethod
@@ -40,13 +50,13 @@ class Match:
         Initialize Match object from dictionary data.
         """
         return cls(
-            id=data.get('id'),
-            user_id=data['user_id'],
-            target_id=data['target_id'],
-            user_swiped_right=data.get('user_swiped_right', False),
-            target_swiped_right=data.get('target_swiped_right', False),
-            status=data.get('status', 'Pending'),
-            blocked=data.get('blocked', False),
-            created_at=datetime.datetime.fromisoformat(data['created_at']),
-            updated_at=datetime.datetime.fromisoformat(data['updated_at'])
+            id=data.get("id"),
+            user_id=data["user_id"],
+            target_id=data["target_id"],
+            user_swiped_right=data.get("user_swiped_right", False),
+            target_swiped_right=data.get("target_swiped_right", False),
+            status=data.get("status", "Pending"),
+            blocked=data.get("blocked", False),
+            created_at=datetime.datetime.fromisoformat(data["created_at"]),
+            updated_at=datetime.datetime.fromisoformat(data["updated_at"]),
         )
