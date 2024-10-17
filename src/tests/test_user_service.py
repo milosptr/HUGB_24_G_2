@@ -94,7 +94,7 @@ class TestUserService(BaseTest):
 
         self.assertEqual(response.status_code, 400)
         self.assertIn(
-            "ZIP is required.",
+            "IP code is required.",
             response.get_data(as_text=True),
         )
 

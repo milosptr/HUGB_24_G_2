@@ -63,7 +63,7 @@ class GeoService:
             }
 
             # Send the GET request to the Geoapify API
-            response = requests.get(self.base_url, params=query_params)
+            response = requests.get(self.base_url, params=query_params, timeout=10)
             response.raise_for_status()  # Raise an exception for HTTP errors
 
             # Parse the JSON response

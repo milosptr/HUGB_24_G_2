@@ -1,3 +1,4 @@
+from typing import List  # For type annotation
 import uuid
 
 
