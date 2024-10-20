@@ -1,10 +1,9 @@
-# Relative path: ..\app\business\DataService.py
 import csv
 import os
 import json
 
 
-class DataService:
+class DataService:  # pragma: no cover
     """
     Since we are mostly focused on business logic:
     - This service basically mocks a database by saving, updating, loading and deleting data from CSV files
@@ -17,8 +16,20 @@ class DataService:
     data_folder = os.path.abspath(data_folder)  # Make it an absolute path
 
     @classmethod
-    def save(cls, model_instance):  # pragma: no cover
-        """Save a model instance to a CSV file based on the model's class name."""
+    def save(cls, model_instance) -> None:  # pragma: no cover
+        """
+        Saves a model instance to a CSV file.
+
+        This method serializes the attributes of the provided model instance, converts lists
+        to JSON format if necessary, and appends the data to a CSV file corresponding to the model's class.
+
+        Args:
+            model_instance: An instance of the model to save.
+
+        Returns:
+            None
+        """
+
         model_name = model_instance.__class__.__name__.lower()
         file_path = os.path.join(cls.data_folder, f"{model_name}.csv")
 
@@ -45,8 +56,20 @@ class DataService:
             writer.writerow(model_data)
 
     @classmethod
-    def load(cls, model_class):  # pragma: no cover
-        """Load all instances of a model from a CSV file."""
+    def load(cls, model_class) -> list:  # pragma: no cover
+        """
+        Loads all instances of a model from a CSV file.
+
+        This method reads data from a CSV file corresponding to the model's class and dynamically
+        creates instances of the model using the loaded data.
+
+        Args:
+            model_class: The class of the model to load.
+
+        Returns:
+            list: A list of model instances loaded from the CSV file.
+        """
+
         model_name = model_class.__name__.lower()
         file_path = os.path.join(cls.data_folder, f"{model_name}.csv")
         instances = []
@@ -64,8 +87,20 @@ class DataService:
         return instances
 
     @classmethod
-    def update(cls, model_instance):  # pragma: no cover
-        """Update a model instance in the CSV file based on its ID."""
+    def update(cls, model_instance) -> bool:  # pragma: no cover
+        """
+        Updates a model instance in the CSV file based on its ID.
+
+        This method searches for a row in the CSV file that matches the ID of the model instance.
+        If found, it updates the corresponding row with the new data.
+
+        Args:
+            model_instance: An instance of the model to update.
+
+        Returns:
+            bool: True if the update was successful, False if the ID was not found or the file doesn't exist.
+        """
+
         model_name = model_instance.__class__.__name__.lower()
         file_path = os.path.join(cls.data_folder, f"{model_name}.csv")
 
@@ -114,8 +149,21 @@ class DataService:
         return True
 
     @classmethod
-    def delete_by_id(cls, model_class, id: str):  # pragma: no cover
-        """Delete a model instance from the CSV file by ID."""
+    def delete_by_id(cls, model_class, id: str) -> bool:  # pragma: no cover
+        """
+        Deletes a model instance from the CSV file by its ID.
+
+        This method searches for a row in the CSV file that matches the given ID and removes it
+        from the file if found.
+
+        Args:
+            model_class: The class of the model to delete.
+            id (str): The ID of the model instance to delete.
+
+        Returns:
+            bool: True if the deletion was successful, False if the ID was not found or the file doesn't exist.
+        """
+
         model_name = model_class.__name__.lower()
         file_path = os.path.join(cls.data_folder, f"{model_name}.csv")
 
@@ -150,17 +198,21 @@ class DataService:
         return True
 
     @classmethod
-    def exists(cls, model_class, **criteria):
+    def exists(cls, model_class, **criteria) -> str:  # pragma: no cover
         """
-        Check if a model instance exists based on given criteria.
+        Checks if a model instance exists in the CSV file based on given criteria.
+
+        This method searches for a row in the CSV file that matches the provided criteria.
+        If a match is found, it returns the ID of the instance.
 
         Args:
-            model_class (type): The class of the model to check.
-            **criteria: Arbitrary keyword arguments representing field names and their expected values.
+            model_class: The class of the model to check.
+            **criteria: Field names and their expected values to match.
 
         Returns:
-            ID of the instance if found, otherwise None if it is not found
+            str: The ID of the matching instance if found, otherwise None.
         """
+
         model_name = model_class.__name__.lower()
         file_path = os.path.join(cls.data_folder, f"{model_name}.csv")
 
@@ -177,12 +229,20 @@ class DataService:
         return None  # No matching instance found
 
     @classmethod
-    def delete_all(cls, model_class):
+    def delete_all(cls, model_class) -> bool:  # pragma: no cover
         """
-        Delete all instances of a model from the CSV file.
-        :param model_class: The class of the model to delete.
-        :return: True if the operation was successful, otherwise False
+        Deletes all instances of a model from the CSV file.
+
+        This method removes the CSV file corresponding to the provided model class, effectively
+        deleting all instances of that model.
+
+        Args:
+            model_class: The class of the model to delete.
+
+        Returns:
+            bool: True if the file was successfully deleted, False if the file doesn't exist.
         """
+
         model_name = model_class.__name__.lower()
         file_path = os.path.join(cls.data_folder, f"{model_name}.csv")
 

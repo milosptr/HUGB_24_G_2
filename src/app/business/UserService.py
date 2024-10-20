@@ -8,10 +8,26 @@ from src.app.exceptions.UserWithEmailAlreadyExists import UserWithEmailAlreadyEx
 
 
 class UserService:
+    """
+    Service class for managing User objects.
+
+    This class provides methods for user management, including registration, authentication,
+    password management, profile updates, and user deletion.
+    """
+
     @staticmethod
-    def get_user_by_id(user_id):
+    def get_user_by_id(user_id: str) -> User:
         """
-        Returns a user by their ID.
+        Retrieves a user by their unique ID.
+
+        Args:
+            user_id (str): The unique ID of the user to retrieve.
+
+        Returns:
+            User: The User object with the specified ID.
+
+        Raises:
+            UserNotFoundException: If no user with the given ID is found.
         """
         users = DataService.load(User)
         for user in users:
@@ -20,60 +36,82 @@ class UserService:
         raise UserNotFoundException(f"User with id {user_id} not found.")
 
     @staticmethod
-    def hash_password(password):
+    def hash_password(password: str) -> str:
         """
         Hashes a password using bcrypt.
-        :param password: str - password to hash
-        :return: str - hashed password
-        """
-        # Adding the salt to password
-        salt = bcrypt.gensalt()
-        # converting password to array of bytes
-        password_bytes = password.encode("utf-8")
-        # hashing the password
-        hashed = bcrypt.hashpw(password_bytes, salt)
 
+        Args:
+            password (str): The plaintext password to hash.
+
+        Returns:
+            str: The hashed password.
+        """
+        # Generate a salt and hash the password.
+        salt = bcrypt.gensalt()
+        password_bytes = password.encode("utf-8")
+        hashed = bcrypt.hashpw(password_bytes, salt)
         return hashed.decode("utf-8")
 
     @staticmethod
-    def verify_password(password, hashed_password):
+    def verify_password(password: str, hashed_password: str) -> bool:
         """
-        Verifies a password against a hashed password using bcrypt.
-        :param password: str - password to verify
-        :param hashed_password: str - hashed password to verify against
-        :return: bool - True if the password is correct, False otherwise
-        """
+        Verifies a password against its hashed counterpart using bcrypt.
 
+        Args:
+            password (str): The plaintext password to verify.
+            hashed_password (str): The hashed password to verify against.
+
+        Returns:
+            bool: True if the password matches, False otherwise.
+        """
         return bcrypt.checkpw(password.encode("utf-8"), hashed_password.encode("utf-8"))
 
     @staticmethod
     def register_user(
-        username,
-        email,
-        password,
-        age,
-        country,
-        town,
-        tags,
-        zip_code,
-        user_type=UserType.USER.value,
-    ):
+        username: str,
+        email: str,
+        password: str,
+        age: int,
+        country: str,
+        town: str,
+        tags: list,
+        zip_code: str,
+        user_type: str = UserType.USER.value,
+    ) -> User:
         """
         Registers a new user in the system.
+
+        This method validates user data, checks if the email is already registered,
+        hashes the password, and saves the new user.
+
+        Args:
+            username (str): The username of the user.
+            email (str): The email address of the user.
+            password (str): The plaintext password of the user.
+            age (int): The age of the user.
+            country (str): The country of the user.
+            town (str): The town of the user.
+            tags (list): A list of tags associated with the user.
+            zip_code (str): The ZIP code of the user's location.
+            user_type (str, optional): The type of user (default is regular user).
+
+        Returns:
+            User: The newly created User object.
+
+        Raises:
+            UserWithEmailAlreadyExists: If a user with the same email already exists.
+            ValueError: If any required field is missing or invalid.
         """
-        # Validate the user data fields
         UserService.validate_user_fields(
             username, email, password, age, country, town, zip_code
         )
 
-        # Check if the user already exists by email
+        # Check if the email is already in use.
         if DataService.exists(User, email=email):
             raise UserWithEmailAlreadyExists(f"User with email {email} already exists.")
 
-        # Hash the password
+        # Hash the password and create the new user.
         password = UserService.hash_password(password)
-
-        # Create a new user object
         user = User(
             username=username,
             email=email,
@@ -89,9 +127,19 @@ class UserService:
         return user
 
     @staticmethod
-    def authenticate_user(email, password):
+    def authenticate_user(email: str, password: str) -> User:
         """
-        Authenticates a user by their email and password.
+        Authenticates a user by verifying their email and password.
+
+        Args:
+            email (str): The email address of the user.
+            password (str): The plaintext password of the user.
+
+        Returns:
+            User: The authenticated User object if the credentials are valid.
+
+        Raises:
+            ValueError: If the email or password is incorrect.
         """
         users = DataService.load(User)
         for user in users:
@@ -102,13 +150,26 @@ class UserService:
         raise ValueError("Invalid email or password.")
 
     @staticmethod
-    def update_profile(user_id, **kwargs):
+    def update_profile(user_id: str, **kwargs) -> User:
         """
-        Updates the user's profile.
+        Updates the profile of an existing user.
+
+        This method allows updating a user's profile fields (excluding the password)
+        and saves the updated data to the database.
+
+        Args:
+            user_id (str): The unique ID of the user.
+            **kwargs: Key-value pairs representing the fields to update.
+
+        Returns:
+            User: The updated User object.
+
+        Raises:
+            UserNotFoundException: If no user with the given ID is found.
         """
         users = DataService.load(User)
 
-        # remove password from the update fields
+        # Remove password from the fields to be updated.
         if "password" in kwargs:
             del kwargs["password"]
 
@@ -121,15 +182,23 @@ class UserService:
         raise UserNotFoundException(f"User with id {user_id} not found.")
 
     @staticmethod
-    def change_password(request: dict):
+    def change_password(request: dict) -> bool:
         """
-        Changes the user's password.
-        :param request: - the request object containing the old and new password
-        :return: Returns bool if the password was changed successfully, otherwise raise an error
+        Changes a user's password.
+
+        Args:
+            request (dict): A dictionary containing the user's email, old password, and new password.
+
+        Returns:
+            bool: True if the password is successfully changed.
+
+        Raises:
+            ValueError: If the old password is incorrect or required fields are missing.
+            UserNotFoundException: If no user with the given email is found.
         """
         users = DataService.load(User)
 
-        # Validate fields
+        # Validate required fields in the request.
         if (
             "old_password" not in request
             or "new_password" not in request
@@ -147,15 +216,30 @@ class UserService:
         raise UserNotFoundException(f"User with {request['email']} not found.")
 
     @staticmethod
-    def delete_user(user_id: str, auth_user_id: str):
+    def delete_user(user_id: str, auth_user_id: str) -> bool:
         """
         Deletes a user by their ID.
+
+        This method checks if the authenticated user has the necessary authorization
+        to delete another user and removes the user from the system.
+
+        Args:
+            user_id (str): The unique ID of the user to be deleted.
+            auth_user_id (str): The unique ID of the authenticated user performing the deletion.
+
+        Returns:
+            bool: True if the user is successfully deleted.
+
+        Raises:
+            NotAuthorizedException: If the authenticated user is not authorized to delete the user.
+            UserNotFoundException: If no user with the given ID is found.
         """
         from src.app.models.User import UserType
 
         authenticated_user = UserService.get_user_by_id(auth_user_id)
         is_user = authenticated_user.type == UserType.USER.value
 
+        # Check if the user is authorized to delete the target user.
         if is_user and authenticated_user.id != user_id:
             raise NotAuthorizedException("You are not authorized to delete this user.")
         if DataService.delete_by_id(User, user_id):
@@ -163,9 +247,32 @@ class UserService:
         raise UserNotFoundException(f"User with id {user_id} not found.")
 
     @staticmethod
-    def validate_user_fields(username, email, password, age, country, town, zip_code):
+    def validate_user_fields(
+        username: str,
+        email: str,
+        password: str,
+        age: int,
+        country: str,
+        town: str,
+        zip_code: str,
+    ) -> bool:
         """
-        Validates the user data fields.
+        Validates the fields required for user registration.
+
+        Args:
+            username (str): The username of the user.
+            email (str): The email address of the user.
+            password (str): The plaintext password of the user.
+            age (int): The age of the user.
+            country (str): The country of the user.
+            town (str): The town of the user.
+            zip_code (str): The ZIP code of the user's location.
+
+        Returns:
+            bool: True if all fields are valid.
+
+        Raises:
+            ValueError: If any required field is missing or invalid.
         """
         if not username:
             raise ValueError("Username is required.")
@@ -180,22 +287,28 @@ class UserService:
         if not town:
             raise ValueError("Town is required.")
         if not zip_code:
-            raise ValueError("ZIP is required.")
+            raise ValueError("ZIP code is required.")
         return True
 
-
     @staticmethod
-    def set_min_tags_for_matching(user_id, min_tags_required):
+    def set_min_tags_for_matching(user_id: str, min_tags_required: int) -> User:
         """
-        Updates the minimum number of tags a user requires for matching.
+        Updates the minimum number of tags required for matching.
+
+        Args:
+            user_id (str): The unique ID of the user.
+            min_tags_required (int): The minimum number of tags the user requires for matching.
+
+        Returns:
+            User: The updated User object.
         """
-        # Fetch the user by ID
+        # Fetch the user by ID.
         user = UserService.get_user_by_id(user_id)
 
-        # Set the new minimum tags required value
+        # Update the user's minimum tags required for matching.
         user.min_tags_required = min_tags_required
 
-        # Save the updated user data
+        # Save the updated user data.
         DataService.update(user)
 
         return user

@@ -40,7 +40,7 @@ class TestChatService(BaseTest):
 
     def test_create_chat_not_matched_fail(self):
         """Test creating a chat between users that are not matched"""
-         # Arrange
+        # Arrange
         sender_response = self.register_user()
         self.assertEqual(sender_response.status_code, 201)
         sender_id = sender_response.get_json()["user"]["id"]
@@ -78,11 +78,15 @@ class TestChatService(BaseTest):
 
         # Act
         # Create a chat first
-        newly_created_chat = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
-        # Try re-creating it afterwards
-        response = self.app.post(
-            f"/api/{newly_created_chat.get_json()["Chat"]["user_id1"]}/chat/{newly_created_chat.get_json()["Chat"]["user_id2"]}"
-        )
+        newly_created_chat = self.app.post(
+            f"/api/{sender_id}/chat/{receiver_id}"
+        ).get_json()
+
+        new_sender_id = newly_created_chat["Chat"]["user_id1"]
+        new_receiver_id = newly_created_chat["Chat"]["user_id2"]
+
+        # Try re-creating it afterward
+        response = self.app.post(f"/api/{new_sender_id}/chat/{new_receiver_id}")
 
         # Assert
         self.assertEqual(response.status_code, 400)
@@ -120,7 +124,7 @@ class TestChatService(BaseTest):
         self.assertEqual(sender_response.status_code, 201)
         sender_id = sender_response.get_json()["user"]["id"]
 
-        receiver_id = sender_id # The same user id for the sender but for the receiver
+        receiver_id = sender_id  # The same user id for the sender but for the receiver
 
         # Act
         response = self.app.post(f"/api/{sender_id}/chat/{receiver_id}")
@@ -223,7 +227,7 @@ class TestChatService(BaseTest):
         MatchService.swipe_right(sender_id, receiver_id)
         MatchService.swipe_right(receiver_id, sender_id)
 
-        chat_id = str(uuid.uuid4()) # Create a chat id that doesn't exist already
+        chat_id = str(uuid.uuid4())  # Create a chat id that doesn't exist already
 
         # Act
         response = self.post_message(chat_id, sender_id, receiver_id)
@@ -305,7 +309,7 @@ class TestChatService(BaseTest):
         for _ in range(0, 10):
             self.post_message(chat_id, sender_id, receiver_id)
 
-        date_format = "%a, %d %b %Y %H:%M:%S %Z" # Create a date format
+        date_format = "%a, %d %b %Y %H:%M:%S %Z"  # Create a date format
 
         # Act
         response = self.app.get(f"/api/chat/{chat_id}/{receiver_id}/messages/seen")
@@ -336,8 +340,10 @@ class TestChatService(BaseTest):
         # Arrange
         chat_id = str(uuid.uuid4())
 
-        user_response = self.register_user() # Create a new user
-        user_id = user_response.get_json()["user"]["id"] # extract the user id from the response
+        user_response = self.register_user()  # Create a new user
+        user_id = user_response.get_json()["user"][
+            "id"
+        ]  # extract the user id from the response
 
         # Act
         response = self.app.get(f"/api/chat/{chat_id}/{user_id}/messages/seen")
@@ -446,9 +452,7 @@ class TestChatService(BaseTest):
         # Create the message to be patched
         message_id = str(uuid.uuid4())
 
-        json_obj = {
-            "content": "This is a test update!"
-        }
+        json_obj = {"content": "This is a test update!"}
 
         # Act
         response = self.app.patch(
@@ -486,9 +490,7 @@ class TestChatService(BaseTest):
         message_id = message_response.get_json()["Message"]["id"]
 
         # Act
-        response = self.app.delete(
-            f"/api/chat/{chat_id}/message/{message_id}"
-        )
+        response = self.app.delete(f"/api/chat/{chat_id}/message/{message_id}")
 
         # Assert
         self.assertEqual(response.status_code, 200)
@@ -520,9 +522,7 @@ class TestChatService(BaseTest):
         message_id = str(uuid.uuid4())
 
         # Act
-        response = self.app.delete(
-            f"/api/chat/{chat_id}/message/{message_id}"
-        )
+        response = self.app.delete(f"/api/chat/{chat_id}/message/{message_id}")
 
         # Assert
         self.assertEqual(response.status_code, 404)
@@ -553,7 +553,7 @@ class TestChatService(BaseTest):
             "description": "This is a test community",
             "tags": ["test", "community", "coding"],
             "admins": [member_id],
-            "members": [member_id]
+            "members": [member_id],
         }
 
         # Send a POST request to the endpoint
@@ -612,7 +612,7 @@ class TestChatService(BaseTest):
             "description": "This is a test community",
             "tags": ["test", "community", "coding"],
             "admins": [member_id],
-            "members": [member_id]
+            "members": [member_id],
         }
 
         # Send a POST request to the endpoint
@@ -632,7 +632,9 @@ class TestChatService(BaseTest):
 
         updated_members = updated_response_data["members"]
         self.assertIn(sender_id, updated_members)
-        self.assertNotIn(receiver_id, updated_members) # receiver_id should not be a member
+        self.assertNotIn(
+            receiver_id, updated_members
+        )  # receiver_id should not be a member
         self.assertIn(member_id, updated_members)
 
         # Act
@@ -642,4 +644,6 @@ class TestChatService(BaseTest):
         )
 
         # Assert
-        self.assertEqual(response.status_code, 404) # Now the one user is not found in the community
+        self.assertEqual(
+            response.status_code, 404
+        )  # Now the one user is not found in the community
