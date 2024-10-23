@@ -65,18 +65,50 @@ class GeoService:
             # Send the GET request to the Geoapify API
             response = requests.get(self.base_url, params=query_params, timeout=10)
             response.raise_for_status()  # Raise an exception for HTTP errors
-
             # Parse the JSON response
             data = response.json()
-
-            # Ensure the response contains valid location data
-            if "features" not in data or not data["features"]:
-                raise GeoServiceError(
-                    f"No matches found for country: {country} and postal code: {postal_code}"
-                )
-
+            if 'results' not in data or not data['results']:
+                raise GeoServiceError(f"No matches found for country: {country} and postal code: {postal_code}")
             return data
 
         except requests.exceptions.RequestException as e:
             # Handle and raise custom errors in case of network or API issues
             raise GeoServiceError(f"Error fetching location data: {str(e)}")
+
+    def get_location_radius(self, country, postal_code):
+        """
+        Fetches the radius and coordinates for a given location using the Geoapify Geocoding API.
+        
+        Parameters:
+        country (str): The country name or ISO code to search by.
+        postal_code (str): The postal code to search by.
+        
+        Returns:
+        tuple: A tuple containing latitude, longitude, and radius (in km).
+        """
+        location_data = self.get_location_by_country_zip(country, postal_code)
+
+        # Assuming 'results' list contains at least two elements
+        if 'results' not in location_data or len(location_data['results']) < 2:
+            raise GeoServiceError(
+                f"No location found for country: {country} and postal code: {postal_code}"
+            )
+
+        features = location_data['results'][0]
+        bbox = features.get('bbox')
+
+        if not bbox:
+            raise GeoServiceError(
+                f"Bounding box information not found for country: {country} and postal code: {postal_code}"
+        )
+
+        if not bbox:
+            raise GeoServiceError(
+                f"bbx information missing for country: {country} and postal code: {postal_code}"
+            )
+
+        # Calculate central point from the bounding box
+        central_lat = (bbox['lat1'] + bbox['lat2']) / 2
+        central_lon = (bbox['lon1'] + bbox['lon2']) / 2
+
+        return central_lat, central_lon

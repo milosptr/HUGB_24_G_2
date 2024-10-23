@@ -333,6 +333,108 @@ class TestUserService(BaseTest):
         self.assertEqual(response.status_code, 400)
         self.assertIn("Invalid email or password", response.get_data(as_text=True))
 
+    def test_set_coordinates_user_profile(self):
+        """Test by setting the user coordinates on the user profile with update"""
+        # Start by creating a user
+        new_user_response = self.register_user(
+            {
+                "country": "Iceland", 
+                "zip_code": "201",
+                "password": "strongpassword123"
+            }
+        )
+        self.assertEqual(new_user_response.status_code, 201) # Ensure we were successful
+
+        user_id = new_user_response.get_json()["user"]["id"]
+        user_email = new_user_response.get_json()["user"]["email"]
+
+        # Authenticate the user
+        self.app.post(
+            "/api/users/login",
+            json={"email": user_email, "password": "strongpassword123"},
+        )
+
+        user_object = new_user_response.get_json()
+        user_country = user_object["user"]["country"]
+        user_postal_code = user_object["user"]["zip"]
+
+        user_country_postal = {
+            "country": user_country,
+            "zip": user_postal_code
+        }
+
+        # Collect the data from the geo api
+        geometry_response = self.app.get("/api/geo/coordinates", json=user_country_postal)
+        self.assertEqual(geometry_response.status_code, 200) # Test if the response was successful
+
+        updated_user_data = {
+            "latitude": geometry_response.get_json()['coordinates']['latitude'], 
+            "longitude": geometry_response.get_json()['coordinates']["longitude"]
+        }
+
+
+        # Update the user profile
+        update_response = self.app.put(f"/api/users/{user_id}", json=updated_user_data)
+        # Finally ensure the update was successful
+        response_data = update_response.get_json()
+        self.assertEqual(update_response.status_code, 200)
+        self.assertEqual(updated_user_data['latitude'], response_data['user']['latitude'])
+        self.assertEqual(updated_user_data['longitude'], response_data['user']['longitude'])
+
+    def test_get_users_within_radius(self):
+        """Test by getting all users within a 50km radius of a given user"""
+        # Start by creating a new user
+        user = self.register_user()
+
+        self.assertEqual(user.status_code, 201) # Ensure we were successful
+
+        user_id = user.get_json()["user"]["id"]
+        user_email = user.get_json()["user"]["email"]
+
+        # Authenticate the user
+        self.app.post(
+            "/api/users/login",
+            json={"email": user_email, "password": "strongpassword123"},
+        )
+        # Set coordinates on the user profile
+        user_object = user.get_json()
+        user_country = user_object["user"]["country"]
+        user_postal_code = user_object["user"]["zip"]
+
+        user_country_postal = {
+            "country": user_country,
+            "zip": user_postal_code
+        }
+
+        # Collect the data from the geo api
+        geometry_response = self.app.get("/api/geo/coordinates", json=user_country_postal)
+        self.assertEqual(geometry_response.status_code, 200) # Test if the response was successful
+
+        updated_user_data = {
+            "latitude": geometry_response.get_json()['coordinates']['latitude'], 
+            "longitude": geometry_response.get_json()['coordinates']["longitude"]
+        }
+
+        # Update the user profile
+        update_response = self.app.put(f"/api/users/{user_id}", json=updated_user_data)
+        # Finally ensure the update was successful
+        self.assertEqual(update_response.status_code, 200)
+
+        # Now create a couple of users using the same latitude and longitude for easy comparison
+        for _ in range(0, 5):
+            creation_response = self.register_user(updated_user_data)
+            self.assertEqual(creation_response.status_code, 201)
+
+        radius_response = self.app.get(f"/api/users/{user_id}/radius")
+        self.assertEqual(radius_response.status_code, 200)
+
+        users_within_data = radius_response.get_json()['users']
+        # Assert that there are 5 users within the radius
+        self.assertEqual(len(users_within_data), 5)
+        # Optionally, check each user has the expected latitude and longitude
+        for user_within_data in users_within_data:
+            self.assertEqual(user_within_data['latitude'], updated_user_data['latitude'])
+            self.assertEqual(user_within_data['longitude'], updated_user_data['longitude'])
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

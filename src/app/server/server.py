@@ -645,6 +645,8 @@ def register_user():
             user_data["tags"],
             user_data["zip_code"],
             user_type,
+            user_data["latitude"],
+            user_data["longitude"]
         )
         return (
             jsonify(
@@ -750,6 +752,14 @@ def delete_user(user_id):
     except NotAuthorizedException as e:
         return jsonify({"error": str(e)}), 403
 
+@app.route("/api/users/<user_id>/radius", methods=["GET"])
+def find_users_within_radius(user_id: int):
+    """Find users that are within the radius of the user_id"""
+    try:
+        users = UserService.get_users_within_radius(user_id)
+        return jsonify({"users": [user.to_json() for user in users]}), 200
+    except ValueError as e:
+        return jsonify({"error": str(e)})
 
 # endregion
 
@@ -783,8 +793,42 @@ def get_location_by_country_zip():
         return jsonify({"locations": locations}), 200
     except GeoServiceError as e:
         return jsonify({"error": str(e)}), 500
+
+@app.route("/api/geo/coordinates", methods=["GET"])
+def get_radius_by_country_zip():
+    """
+    Fetches the radius based on the country and/or postal code
+    Query Params:
+        - country: Country Code (ISO 3166-1 alpha-2)
+        - postal_code: Postal Code
+    On success returns a tuple -> A tuple containing latitude, longitude, and radius (in km)
+    """
+    try:
+        # Get query params
+        user_data = request.get_json()
+        country = user_data["country"]
+        postal_code = user_data["zip"]
+
+        if not country or not postal_code:
+            return jsonify({
+                "error": 
+                "Both 'country' and 'postal_code' query parameters are required"
+            }), 400
+
+        # Fetch latitude, longitude and radius using GeoService
+        latitude, longitude = geo_service.get_location_radius(
+                country=country,
+                postal_code=postal_code
+        )
+
+        # Return the result as JSON
+        return jsonify({"coordinates": {"latitude": latitude,"longitude": longitude}}), 200
+
+    except GeoServiceError as e:
+        return jsonify({"error": str(e)}), 500
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
 if __name__ == "__main__":  # pragma: no cover.
     app.run(debug=True)
-
-
-
