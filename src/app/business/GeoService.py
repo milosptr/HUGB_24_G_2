@@ -7,6 +7,7 @@ from src.app.exceptions.GeoServiceException import GeoServiceError
 load_dotenv()
 #
 
+
 class GeoService:
     """
     Service class for interacting with the Geoapify Geocoding API.
@@ -30,6 +31,12 @@ class GeoService:
         # Load the API key from environment variables or use the provided key
         self.api_key = api_key or os.getenv("API_KEY")
         self.base_url = "https://api.geoapify.com/v1/geocode/search"
+        # Fallback to a default value or raise an error if not set
+        if not api_key:
+            raise ValueError("API_KEY environment variable is not set")
+
+        # Use the secret key as needed
+        print(f"Using secret key: {api_key_key[:4]}... (truncated for security)")
 
     def get_location_by_country_zip(self, country=None, postal_code=None) -> dict:
         """
