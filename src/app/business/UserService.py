@@ -77,6 +77,8 @@ class UserService:
         tags: list,
         zip_code: str,
         user_type: str = UserType.USER.value,
+        latitude=0,
+        longitude=0
     ) -> User:
         """
         Registers a new user in the system.
@@ -122,6 +124,8 @@ class UserService:
             tags=tags,
             zip_code=zip_code,
             user_type=user_type,
+            latitude=latitude,
+            longitude=longitude
         )
         DataService.save(user)
         return user
@@ -205,15 +209,20 @@ class UserService:
             or "email" not in request
         ):
             raise ValueError("Invalid request. Missing required fields.")
-
+        
         for user in users:
             if user.email == request["email"]:
                 if UserService.verify_password(request["old_password"], user.password):
+                    # Update the user's password
                     user.password = UserService.hash_password(request["new_password"])
+                    
+                    # Persist the updated user
                     DataService.update(user)
                     return True
                 raise ValueError("Invalid old password.")
+        
         raise UserNotFoundException(f"User with {request['email']} not found.")
+
 
     @staticmethod
     def delete_user(user_id: str, auth_user_id: str) -> bool:
@@ -289,6 +298,18 @@ class UserService:
         if not zip_code:
             raise ValueError("ZIP code is required.")
         return True
+
+    @staticmethod
+    def get_users_within_radius(user_id: int) -> list[User]:
+        """With a user as the parameter, find all other users within a 50km radius of this user"""
+        user_to_compare = UserService.get_user_by_id(user_id) # Start by getting the user object
+        users: list[User] = DataService.load(User)
+        users_within_radius: list[User] = []
+        for user in users:
+            if user_to_compare.is_within_radius(user) and user_id != user.id:
+                users_within_radius.append(user)
+        return users_within_radius
+
 
     @staticmethod
     def set_min_tags_for_matching(user_id: str, min_tags_required: int) -> User:

@@ -1,4 +1,5 @@
 from enum import Enum
+from math import radians, sin, cos, sqrt, atan2
 import uuid
 
 
@@ -50,8 +51,10 @@ class User:
         zip_code: str,
         tags: list,
         user_type: int = UserType.USER.value,
-        id: str = None,
+        id: int = None,
         min_tags_required: int = 0,
+        latitude: int = 0,
+        longitude: int = 0,
     ):
         """
         Initializes a new User instance.
@@ -80,6 +83,8 @@ class User:
         self.tags = tags
         self.type = user_type
         self.min_tags_required = min_tags_required
+        self.latitude = latitude
+        self.longitude = longitude
 
     def to_json(self) -> dict:
         """
@@ -103,6 +108,8 @@ class User:
             "tags": ",".join(self.tags),  # Save tags as a comma-separated string
             "type": self.type,
             "min_tags_required": self.min_tags_required,
+            "latitude": self.latitude,
+            "longitude": self.longitude
         }
 
     @classmethod
@@ -133,7 +140,29 @@ class User:
                 ","
             ),  # Split the comma-separated string back into a list
             user_type=int(data["type"]),
-            min_tags_required=int(
-                data.get("min_tags_required", 0)
-            ),  # Default to 0 if not provided
+            min_tags_required=int(data.get("min_tags_required", 0)),
+            latitude=float(data.get("latitude", 0)),
+            longitude=float(data.get("longitude", 0))
         )
+
+    def is_within_radius(self, other_user):
+        """
+        Check if another point is within the user's radius.
+        """
+        other_lat = other_user.latitude
+        other_lon = other_user.longitude
+        # Radius of the Earth in kilometers
+        r = 6371.0
+
+        lat1, lon1 = radians(self.latitude), radians(self.longitude)
+        lat2, lon2 = radians(other_lat), radians(other_lon)
+
+        dlon = lon2 - lon1
+        dlat = lat2 - lat1
+
+        a = sin(dlat / 2)**2 + cos(lat1) * cos(lat2) * sin(dlon / 2)**2
+        c = 2 * atan2(sqrt(a), sqrt(1 - a))
+
+        distance = r * c
+
+        return distance <= 50

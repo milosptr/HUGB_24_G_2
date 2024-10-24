@@ -143,7 +143,10 @@ class BaseTest(unittest.TestCase):
             "town": "New York",
             "zip_code": "10001",
             "tags": ["tech", "gaming"],
+            "latitude": 0,
+            "longitude": 0 
         }
+
 
         # Merge the default data with the user data
         if user_data:
