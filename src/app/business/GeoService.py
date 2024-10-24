@@ -33,10 +33,10 @@ class GeoService:
         self.base_url = "https://api.geoapify.com/v1/geocode/search"
         # Fallback to a default value or raise an error if not set
         if not api_key:
-            raise ValueError("MAP_API_KEY environment variable is not set")
+            raise ValueError(f"MAP_API_KEY environment variable is not set {api_key[:4]}")
 
         # Use the secret key as needed
-        print(f"Using secret key: {api_key_key[:4]}... (truncated for security)")
+        print(f"Using secret key: {api_key[:4]}... (truncated for security)")
 
     def get_location_by_country_zip(self, country=None, postal_code=None) -> dict:
         """
