@@ -1,0 +1,31 @@
+image: python:latest
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+before_script:
+  # Ensure Python and pip are installed and working
+  - python --version ; pip --version  # For debugging
+  - pip install virtualenv
+  # Set up the virtual environment
+  - virtualenv venv
+  - source venv/bin/activate
+  - pip install --upgrade pip  # Upgrade pip to the latest version
+  - pip install -r requirements.txt  # Install dependencies from requirements.txt
+  # Export the TEST_MAP_API_KEY environment variable
+  - export API_KEY=$API_KEY
+
+test:
+  script:
+    # List the contents of the project directory for debugging
+    - ls -l $CI_PROJECT_DIR/src
+    - ls -l $CI_PROJECT_DIR/src/tests
+    # Run the unittest suite with discovery mode, adjusting to the new path
+    - python3 -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
+  rules:
+    - if: $CI_MERGE_REQUEST_ID
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
