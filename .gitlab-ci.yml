@@ -18,9 +18,13 @@ before_script:
   - pip install -r requirements.txt  # Install dependencies from requirements.txt
   # Export the TEST_MAP_API_KEY environment variable
   - export API_KEY=$API_KEY
+  # Debug: Print out the API key (will show as [MASKED] if masked)
+  - echo "DEBUG: API_KEY is set to '$API_KEY'"
 
 test:
   script:
+    # Debug: Print the API key again before running tests (will show as [MASKED] if masked)
+    - echo "DEBUG: API_KEY before running tests is '$API_KEY'"
     # List the contents of the project directory for debugging
     - ls -l $CI_PROJECT_DIR/src
     - ls -l $CI_PROJECT_DIR/src/tests
