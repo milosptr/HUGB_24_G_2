@@ -22,16 +22,16 @@ class TestGeoServiceRealData(BaseTest):
                 country=country, postal_code=postal_code
             )
 
-            # Check if the result has features
-            if not result.get("features"):
+            # Check if the result has results
+            if not result.get("results"):
                 print(
                     f"No matches found for country: {country} and postal code: {postal_code}"
                 )
             else:
                 print(result)  # Print the actual results for inspection
                 self.assertIn(
-                    "features", result
-                )  # Check if 'features' is in the result
+                    "results", result
+                )  # Check if 'results' is in the result
 
         except GeoServiceError as e:
             # If the error is "no matches found", treat it as expected behavior for the test
