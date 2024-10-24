@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 from src.app.business.GeoService import GeoService
 from src.app.exceptions.GeoServiceException import GeoServiceError
-
+# Create a test class for the GeoService class
 class TestGeoServiceMocked(unittest.TestCase):
 
     @patch('requests.get')
