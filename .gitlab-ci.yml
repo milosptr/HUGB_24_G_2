@@ -8,21 +8,24 @@ cache:
     - .cache/pip
 
 before_script:
-  - python --version
-  - pip --version  # For debugging
+  # Ensure Python and pip are installed and working
+  - python --version ; pip --version  # For debugging
   - pip install virtualenv
+  # Set up the virtual environment
   - virtualenv venv
   - source venv/bin/activate
   - pip install --upgrade pip  # Upgrade pip to the latest version
   - pip install -r requirements.txt  # Install dependencies from requirements.txt
+  # Export the TEST_MAP_API_KEY environment variable
   - export API_KEY=$API_KEY
-  - echo "DEBUG: API_KEY is set to '$API_KEY'"
+  - echo "API KEY: $API_KEY"
 
 test:
   script:
-    - echo "DEBUG: API_KEY before running tests is '$API_KEY'"
+    # List the contents of the project directory for debugging
     - ls -l $CI_PROJECT_DIR/src
     - ls -l $CI_PROJECT_DIR/src/tests
+    # Run the unittest suite with discovery mode, adjusting to the new path
     - python3 -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
   rules:
     - if: $CI_MERGE_REQUEST_ID
