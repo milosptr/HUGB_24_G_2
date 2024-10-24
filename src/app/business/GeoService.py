@@ -29,11 +29,11 @@ class GeoService:
                                       If not provided, the 'API_KEY' environment variable will be used.
         """
         # Load the API key from environment variables or use the provided key
-        self.api_key = api_key or os.getenv("API_KEY")
+        self.api_key = api_key or os.getenv("MAP_API_KEY")
         self.base_url = "https://api.geoapify.com/v1/geocode/search"
         # Fallback to a default value or raise an error if not set
         if not api_key:
-            raise ValueError("API_KEY environment variable is not set")
+            raise ValueError("MAP_API_KEY environment variable is not set")
 
         # Use the secret key as needed
         print(f"Using secret key: {api_key_key[:4]}... (truncated for security)")
