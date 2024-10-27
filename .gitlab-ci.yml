@@ -1,0 +1,72 @@
+# Specify the base image
+image: python:latest
+
+# Define environment variables globally
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+#
+# Cache pip dependencies to improve pipeline speed
+cache:
+  paths:
+    - .cache/pip
+
+# Define the stages of the pipeline
+stages:
+  - setup
+  - test
+  - report
+
+# 1. Setup Stage - Prepare the environment
+setup:
+  stage: setup
+  before_script:
+    # Confirm Python and pip versions for debugging
+    - python --version ; pip --version
+    # Install virtualenv and set up the virtual environment
+    - pip install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
+    # Upgrade pip and install dependencies
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    # Verification step: list dependencies and environment for debugging
+    - pip freeze
+  artifacts:
+    paths:
+      - venv  # Save virtual environment for reuse in later stages
+    expire_in: 1 hour  # Retain artifacts for the duration of this pipeline run
+
+# 2. Test Stage - Execute unit tests
+test:
+  stage: test
+  dependencies:
+    - setup  # Ensure the setup stage completes successfully
+  before_script:
+    - source venv/bin/activate  # Activate the virtual environment created in setup
+    # Check if the API key is set and echo confirmation
+    - if [ -z "$TEST_MAP_API_KEY" ]; then echo "API key is missing"; exit 1; else echo "API KEY FOUND"; fi
+  script:
+    # Display project and test directory structure for debugging
+    - ls -l $CI_PROJECT_DIR/src
+    - ls -l $CI_PROJECT_DIR/src/tests
+    # Run tests using unittest discover and print results to console
+    - python -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v | tee test_output.txt
+  artifacts:
+    paths:
+      - test_output.txt  # Save the test output for viewing in the report stage
+    expire_in: 1 hour
+  rules:
+    - if: $CI_MERGE_REQUEST_ID  # Run only on merge request events
+
+# 3. Report Stage - Aggregate and report test results (if needed)
+report:
+  stage: report
+  dependencies:
+    - test  # Ensure tests have run and produced results
+  script:
+    # Display test results in pipeline logs for easy access
+    - echo "Test Results:"
+    - cat test_output.txt
+  rules:
+    - if: $CI_MERGE_REQUEST_ID  # Run on merge request events for reporting purposes
