@@ -1,0 +1,17 @@
+1. Choosing the Scrum Master
+
+Through process of elimination, a dedicated Scrum master for this sprint was either Bjarki or Milos, now since Milos is a Scrum Master in his day to day job, it was decided that Bjarki should give it a shot and will be the Scrum Master for this sprint.
+
+2. Estimating and Choosing User Stories
+
+We are still using story points to estimate the work hours for each pull request.
+To choose the user stories for this sprint, to start we had to create a new user story to fit the pipeline requirements of the sprint.
+Then Milos ran through the current ‘Open’ issues and user stories to clean up those that we deemed to be out of scope and are opting to work on services that we already have within our system.
+
+3. Implementing the CI into our repository
+
+We are utilizing the CI provided by Gitlab, one of the pipeline mimics our unit tests and we will only allow the merge to be conducted if the unit tests are 100%. This is ensured with the gitlab configuration that checks if it succeeds.
+
+5. Breaking Down User Stories into Tasks
+
+User stories were broken into tasks and assigned based on expertise and workload.
