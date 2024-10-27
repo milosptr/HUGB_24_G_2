@@ -4,7 +4,7 @@ image: python:latest
 # Define environment variables globally
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-#
+
 # Cache pip dependencies to improve pipeline speed
 cache:
   paths:
@@ -37,7 +37,7 @@ setup:
       - venv  # Save virtual environment for reuse in later stages
     expire_in: 1 hour  # Retain artifacts for the duration of this pipeline run
 
-# 2. Test Stage - Execute unit tests
+# 2. Test Stage - Execute unit tests with output saved to file
 test:
   stage: test
   dependencies:
@@ -47,19 +47,17 @@ test:
     # Check if the API key is set and echo confirmation
     - if [ -z "$TEST_MAP_API_KEY" ]; then echo "API key is missing"; exit 1; else echo "API KEY FOUND"; fi
   script:
-    # Display project and test directory structure for debugging
-    - ls -l $CI_PROJECT_DIR/src
-    - ls -l $CI_PROJECT_DIR/src/tests
-    # Run tests using unittest discover and print results to console
-    - python -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v | tee test_output.txt
+    # Run tests using pytest for more detailed output
+    - pytest --junitxml=pytest_output.xml --tb=short -v | tee pytest_output.log
   artifacts:
     paths:
-      - test_output.txt  # Save the test output for viewing in the report stage
+      - pytest_output.log
+      - pytest_output.xml  # Save XML report for potential future reporting or CI analysis
     expire_in: 1 hour
   rules:
     - if: $CI_MERGE_REQUEST_ID  # Run only on merge request events
 
-# 3. Report Stage - Aggregate and report test results (if needed)
+# 3. Report Stage - Display test results in pipeline
 report:
   stage: report
   dependencies:
@@ -67,6 +65,6 @@ report:
   script:
     # Display test results in pipeline logs for easy access
     - echo "Test Results:"
-    - cat test_output.txt
+    - cat pytest_output.log
   rules:
     - if: $CI_MERGE_REQUEST_ID  # Run on merge request events for reporting purposes
