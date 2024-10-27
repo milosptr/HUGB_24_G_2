@@ -1,30 +1,68 @@
+# Specify the base image
 image: python:latest
 
+# Define environment variables globally
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  # Sensitive API keys and environment variables are better handled through GitLab's CI/CD settings
 
+# Cache pip dependencies to improve pipeline speed
 cache:
   paths:
     - .cache/pip
 
-before_script:
-  # Ensure Python and pip are installed and working
-  - python --version ; pip --version  # For debugging
-  - pip install virtualenv
-  # Set up the virtual environment
-  - virtualenv venv
-  - source venv/bin/activate
-  - pip install --upgrade pip  # Upgrade pip to the latest version
-  - pip install -r requirements.txt  # Install dependencies from requirements.txt
-  # Export the TEST_MAP_API_KEY environment variable
-  - export TEST_MAP_API_KEY=$TEST_MAP_API_KEY
+# Define the stages of the pipeline
+stages:
+  - setup
+  - test
+  - report
 
-test:
+# 1. Setup Stage - Prepare the environment
+setup:
+  stage: setup
+  before_script:
+    # Confirm Python and pip versions for debugging
+    - python --version ; pip --version
+    # Install virtualenv and set up the virtual environment
+    - pip install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
+    # Upgrade pip and install dependencies
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
   script:
-    # List the contents of the project directory for debugging
+    # Verification step: list dependencies and environment for debugging
+    - pip freeze
+  artifacts:
+    paths:
+      - venv  # Save virtual environment for reuse in later stages
+    expire_in: 1 hour  # Retain artifacts for the duration of this pipeline run
+
+# 2. Test Stage - Execute unit tests
+test:
+  stage: test
+  dependencies:
+    - setup  # Ensure the setup stage completes successfully
+  before_script:
+    - source venv/bin/activate  # Activate the virtual environment created in setup
+    # Ensure TEST_MAP_API_KEY is accessible and assigned securely
+    - if [ -z "$TEST_MAP_API_KEY" ]; then echo "API key is missing"; exit 1; fi
+  script:
+    # Display project and test directory structure for debugging
     - ls -l $CI_PROJECT_DIR/src
     - ls -l $CI_PROJECT_DIR/src/tests
-    # Run the unittest suite with discovery mode, adjusting to the new path
-    - python3 -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
+    # Run tests using unittest discover
+    - python -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
   rules:
-    - if: $CI_MERGE_REQUEST_ID
+    - if: $CI_MERGE_REQUEST_ID  # Run only on merge request events
+
+# 3. Report Stage - Aggregate and report test results (if needed)
+report:
+  stage: report
+  dependencies:
+    - test  # Ensure tests have run and produced results
+  script:
+    # Placeholder for reporting or uploading results, e.g., to an external system
+    - echo "Tests completed. Generate or upload reports if required."
+  rules:
+    - if: $CI_MERGE_REQUEST_ID  # Run on merge request events for reporting purposes
