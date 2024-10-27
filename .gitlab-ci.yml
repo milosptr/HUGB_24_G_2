@@ -1,70 +1,59 @@
-# Specify the base image
 image: python:latest
 
-# Define environment variables globally
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
-# Cache pip dependencies to improve pipeline speed
 cache:
   paths:
     - .cache/pip
 
-# Define the stages of the pipeline
 stages:
   - setup
   - test
   - report
 
-# 1. Setup Stage - Prepare the environment
 setup:
   stage: setup
   before_script:
-    # Confirm Python and pip versions for debugging
     - python --version ; pip --version
-    # Install virtualenv and set up the virtual environment
     - pip install virtualenv
     - virtualenv venv
     - source venv/bin/activate
-    # Upgrade pip and install dependencies
     - pip install --upgrade pip
     - pip install -r requirements.txt
   script:
-    # Verification step: list dependencies and environment for debugging
     - pip freeze
   artifacts:
     paths:
-      - venv  # Save virtual environment for reuse in later stages
-    expire_in: 1 hour  # Retain artifacts for the duration of this pipeline run
+      - venv
+    expire_in: 1 hour
 
-# 2. Test Stage - Execute unit tests with output saved to file
 test:
   stage: test
   dependencies:
-    - setup  # Ensure the setup stage completes successfully
+    - setup
   before_script:
-    - source venv/bin/activate  # Activate the virtual environment created in setup
-    # Check if the API key is set and echo confirmation
+    - source venv/bin/activate
     - if [ -z "$TEST_MAP_API_KEY" ]; then echo "API key is missing"; exit 1; else echo "API KEY FOUND"; fi
   script:
-    # Run tests using pytest for more detailed output
-    - pytest --junitxml=pytest_output.xml --tb=short -v | tee pytest_output.log
+    - echo "Listing test files:"
+    - ls -l $CI_PROJECT_DIR/src/tests  # Check if tests exist
+    - echo "Running pytest with verbose output"
+    - pytest $CI_PROJECT_DIR/src/tests -v --junitxml=pytest_output.xml | tee pytest_output.log
   artifacts:
     paths:
       - pytest_output.log
-      - pytest_output.xml  # Save XML report for potential future reporting or CI analysis
+      - pytest_output.xml
     expire_in: 1 hour
   rules:
-    - if: $CI_MERGE_REQUEST_ID  # Run only on merge request events
+    - if: $CI_MERGE_REQUEST_ID
 
-# 3. Report Stage - Display test results in pipeline
 report:
   stage: report
   dependencies:
-    - test  # Ensure tests have run and produced results
+    - test
   script:
-    # Display test results in pipeline logs for easy access
     - echo "Test Results:"
     - cat pytest_output.log
   rules:
-    - if: $CI_MERGE_REQUEST_ID  # Run on merge request events for reporting purposes
+    - if: $CI_MERGE_REQUEST_ID
