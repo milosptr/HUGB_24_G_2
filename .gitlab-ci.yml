@@ -16,12 +16,12 @@ before_script:
   - source venv/bin/activate
   - pip install --upgrade pip  # Upgrade pip to the latest version
   - pip install -r requirements.txt  # Install dependencies from requirements.txt
-  # Export the TEST_MAP_API_KEY environment variable
+  # Export the TEST_MAP_API_KEY environment variable.
   - export TEST_MAP_API_KEY=$TEST_MAP_API_KEY
 
 test:
   script:
-    # List the contents of the project directory for debugging
+    # List the contents of the project directory for debuggingg
     - ls -l $CI_PROJECT_DIR/src
     - ls -l $CI_PROJECT_DIR/src/tests
     # Run the unittest suite with discovery mode, adjusting to the new paths
