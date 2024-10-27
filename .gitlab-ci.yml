@@ -4,7 +4,6 @@ image: python:latest
 # Define environment variables globally
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-  # Sensitive API keys and environment variables are better handled through GitLab's CI/CD settings
 
 # Cache pip dependencies to improve pipeline speed
 cache:
@@ -45,14 +44,18 @@ test:
     - setup  # Ensure the setup stage completes successfully
   before_script:
     - source venv/bin/activate  # Activate the virtual environment created in setup
-    # Ensure TEST_MAP_API_KEY is accessible and assigned securely
-    - if [ -z "$TEST_MAP_API_KEY" ]; then echo "API key is missing"; exit 1; fi
+    # Check if the API key is set and echo confirmation
+    - if [ -z "$TEST_MAP_API_KEY" ]; then echo "API key is missing"; exit 1; else echo "API KEY FOUND"; fi
   script:
     # Display project and test directory structure for debugging
     - ls -l $CI_PROJECT_DIR/src
     - ls -l $CI_PROJECT_DIR/src/tests
-    # Run tests using unittest discover
-    - python -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
+    # Run tests using unittest discover and print results to console
+    - python -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v | tee test_output.txt
+  artifacts:
+    paths:
+      - test_output.txt  # Save the test output for viewing in the report stage
+    expire_in: 1 hour
   rules:
     - if: $CI_MERGE_REQUEST_ID  # Run only on merge request events
 
@@ -62,7 +65,8 @@ report:
   dependencies:
     - test  # Ensure tests have run and produced results
   script:
-    # Placeholder for reporting or uploading results, e.g., to an external system
-    - echo "Tests completed. Generate or upload reports if required."
+    # Display test results in pipeline logs for easy access
+    - echo "Test Results:"
+    - cat test_output.txt
   rules:
     - if: $CI_MERGE_REQUEST_ID  # Run on merge request events for reporting purposes
