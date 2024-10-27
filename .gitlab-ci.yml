@@ -24,7 +24,7 @@ test:
     # List the contents of the project directory for debugging
     - ls -l $CI_PROJECT_DIR/src
     - ls -l $CI_PROJECT_DIR/src/tests
-    # Run the unittest suite with discovery mode, adjusting to the new path
+    # Run the unittest suite with discovery mode, adjusting to the new paths
     - python3 -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
   rules:
     - if: $CI_MERGE_REQUEST_ID
