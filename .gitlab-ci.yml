@@ -4,7 +4,7 @@ image: python:latest
 # Define environment variables globally
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-
+#
 # Cache pip dependencies to improve pipeline speed
 cache:
   paths:
