@@ -34,7 +34,6 @@ test:
     - setup
   before_script:
     - source venv/bin/activate
-    - if [ -z "$TEST_MAP_API_KEY" ]; then echo "API key is missing"; exit 1; else echo "API KEY FOUND"; fi
   script:
     - echo "Listing test files:"
     - ls -l $CI_PROJECT_DIR/src/tests
