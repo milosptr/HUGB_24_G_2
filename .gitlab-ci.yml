@@ -62,3 +62,4 @@ report:
     - if [ "$PASS_RATE" -lt 90 ]; then echo "Pass rate below 90%! Failing pipeline."; exit 1; fi
   rules:
     - if: $CI_MERGE_REQUEST_ID
+  
