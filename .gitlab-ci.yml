@@ -26,8 +26,10 @@ before_script:
   # - export API_KEY=$API_KEY
   
   # Remove if not working
-  - export API_KEY="${CI_API_KEY}"
-  - echo "API_KEY=${API_KEY}"
+  - export API_KEY="${API_KEY}"
+  - echo "DEBUG: API_KEY=${API_KEY}"
+  # Print all environment variables for debugging
+  - printenv | grep API
   # Add virtual environment binaries to PATH
   - export PATH="$CI_PROJECT_DIR/venv/bin:$PATH"
 
