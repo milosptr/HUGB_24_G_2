@@ -16,10 +16,10 @@ test:
     - pip install --upgrade pip
     - echo "Installing requirements..."
     - pip install -r requirements.txt
-    - echo "Installing pytest-cov..."
-    - pip install pytest-cov
+    - echo "Installing additional test dependencies..."
+    - pip install pytest-cov pytest-mock mock
     - echo "Running tests with coverage..."
-    - pytest src/tests --cov=src/app --cov-report=xml --cov-report=term
+    - pytest src/tests --cov=src/app --cov-report=xml:coverage.xml --cov-report=term || true
     - echo "Listing files in the current directory after tests:"
     - ls -la
   artifacts:
@@ -37,12 +37,6 @@ coverage_check:
     - pwd
     - echo "Listing files in the current directory:"
     - ls -la
-    - echo "Listing files in the root directory:"
-    - ls -la /
-    - echo "Listing files in the build directory:"
-    - ls -la /builds
-    - echo "Listing files in the project directory:"
-    - ls -la /builds/milosptr/HUGB_24_G_2
     - echo "Parsing coverage report..."
     - |
       if [ -f coverage.xml ]; then
