@@ -3,119 +3,30 @@
 ## Cloning the repository
 
 To clone this repository, run the following command:
+
 ```bash
-cd existing_repo
-git remote add origin https://gitlab.com/milosptr/HUGB_24_G_2.git
-git branch -M main
-git push -uf origin main
+git clone https://gitlab.com/milosptr/HUGB_24_G_2.git
+cd HUGB_24_G_2
 ```
+
+---
 
 ## API Documentation
-The API documentation can be found under the `docs` folder in the root of the repository as
-[API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md)
 
-## Git commands
-
-### GIT BASICS
-List files you've changed and those you still need to add or commit.
-```bash
-git status
-```
-Add specified files to the staging area, `<file>` is the full path to the file.
-```bash
-git add <file>
-```
-Add all the files you've changed to the staging area.
-```bash
-git add .
-```
-Commit your changes.
-```bash
-git commit -m "Your message here"
-```
-Stash changes in a dirty working directory.
-```bash
-git stash
-```
-Stash specific files in a dirty working directory.
-```bash
-git stash push -m "Your message here" <file>
-```
-Reapply stashed changes to your working directory.
-```bash
-git stash apply
-```
-Reapply the most recently stashed changes to your working directory.
-```bash
-git stash pop
-```
-
+The API documentation can be found under the `docs` folder in the root of the repository as [API_DOCS.md](docs/API_DOCS.md)
 
 ---
 
+## Git Commands
 
-Push your changes to the main branch of your repo.
-```bash
-git push origin main
-```
+Under the `docs` folder in the root of the repository, you can find some useful git commands to manage your repository: [GIT_COMMANDS.md](docs/GIT_COMMANDS.md)
 
 ---
 
+## Python Setup
 
-### UNDOING CHANGES
-Revert specific file changes in your working directory to it's original state.
-```bash
-git checkout -- <file>
-```
-Discard all local changes in your working directory.<br>(Careful! This will remove all local changes!)
-```bash
-git reset --hard HEAD
-```
+Make sure you're in the root of the repository where the `requirements.txt` file is located:
 
-
----
-
-
-### GIT BRANCHES
-List all of the branches in your repo. Add a `<branch>` argument to
-create a new branch with the name `<branch>`
-```bash
-git branch
-```
-Create and check out a new branch named `<branch>`.<br>
-Drop the -b flag to checkout an existing branch.
-```bash
-git checkout -b <branch>
-```
-Delete the branch named `<branch>`.
-```bash
-git branch -d <branch>
-```
-Merge <branch> into the current branch. 
-```bash
-git merge <branch>
-```
-Usefully when you want to merge a main branch into your branch to get the newest changes.
-```bash
-git merge origin/main
-```
-or
-```bash
-git pull origin main
-```
-Replace the last commit with the staged changes and last commit
-combined. Use with nothing staged to edit the last commit’s message.
-```bash
-git commit --amend
-```
-
-
---- 
-For more information, take a look at the [Git cheat sheet](https://www.atlassian.com/git/tutorials/atlassian-git-cheatsheet).
-
----
-## Python setup
-Make sure you're in the root of the repository where the `requirements.txt`file is located
 ```bash
 .
 └── meet4real-group2  <-- HERE
@@ -128,47 +39,138 @@ Make sure you're in the root of the repository where the `requirements.txt`file 
     └── venv
 ```
 
-If you don't have a virtual environment, you can create one by running the following command.
+If you don't have a virtual environment, you can create one by running the following command:
+
 ```bash
 python3 -m venv venv
 ```
 
 Then you need to activate the virtual environment.
+
 - **On Windows:**
+
   ```bash
   venv\Scripts\activate
   ```
 
 - **On macOS/Linux:**
+
   ```bash
   source venv/bin/activate
   ```
 
-Install all the required packages.
+Install all the required packages:
+
 ```bash
 pip install -r requirements.txt
 ```
-## Running the application
-TODO: Add instructions for running the application
 
 ---
-## Running the tests
->⚠️ If you don't have a virtual environment, read the Python setup section for instructions on how to create one. ⚠️
+## Environment Variables
+If you don't have a `.env` file in the root of the repository, you can create one by running the following command:
 
-Then you can run the tests.
+```bash
+touch .env
+```
+
+Then you need to add the following environment variables to the `.env` file:
+
+```bash
+API_KEY="42b52a439d144b2fb757804eeb55a7e6"
+```
+
+> ⚠️ This API_KEY is used for Geoapify API.
+You can get your own API key by signing up at [Geoapify](https://www.geoapify.com/)
+
+
+---
+
+## Running the Application
+
+To run the Flask application, ensure you have followed the Python setup instructions above and activated your virtual environment.
+
+Then, navigate to the directory where `server.py` is located:
+
+```bash
+cd src/app/server
+```
+
+Run the application using the following command:
+
+```bash
+python3 server.py
+```
+
+This will start the Flask development server with debug mode enabled.
+
+Alternatively, you can run the application from the root directory using the `FLASK_APP` environment variable.
+
+- **On macOS/Linux:**
+
+  ```bash
+  export FLASK_APP=src/app/server/server.py
+  export FLASK_ENV=development
+  flask run
+  ```
+
+- **On Windows (Command Prompt):**
+
+  ```bash
+  set FLASK_APP=src\app\server\server.py
+  set FLASK_ENV=development
+  flask run
+  ```
+
+- **On Windows (PowerShell):**
+
+  ```powershell
+  $env:FLASK_APP = "src/app/server/server.py"
+  $env:FLASK_ENV = "development"
+  flask run
+  ```
+
+By default, the application will be accessible at `http://127.0.0.1:5000/`.
+
+---
+
+## Running the Tests
+
+> ⚠️ If you don't have a virtual environment, read the Python setup section for instructions on how to create one. ⚠️
+
+To run the tests, use the following command:
+
 ```bash
 python3 -m unittest discover -v
 ```
-Checking the coverage of the tests.
+
+To check the coverage of the tests, first install the `coverage` package if you haven't already:
+
 ```bash
-pytest --cov=src src/tests/
-```
-🚨 To check which lines are not covered by tests, you can run the following command.
-```bash
-pytest --cov=src --cov-report term-missing src/tests/
+pip install coverage
 ```
 
-````
-Test
-````
+Then, run the tests with coverage:
 
+```bash
+coverage run -m unittest discover -v
+```
+
+To see the coverage report:
+
+```bash
+coverage report
+```
+
+🚨 To check which lines are not covered by tests, you can run:
+
+```bash
+coverage report -m
+```
+
+To generate an HTML coverage report:
+
+```bash
+coverage html
+```
+
+You can then open `htmlcov/index.html` in your browser to view the detailed coverage report.
