@@ -10,17 +10,11 @@ test:
     - python --version ; pip --version
     - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install pytest coverage
-    - echo "Coverage.py version:"
-    - coverage --version
+    - pip install pytest-cov
     - echo "Running tests with coverage..."
-    - coverage run --source=src/app -m pytest src/tests -v
-    - coverage report
-    - coverage xml -o coverage.xml
+    - pytest src/tests --cov=src/app --cov-report=xml --cov-report=term
     - echo "Listing files in the current directory:"
     - ls -l
-    - echo "Listing files in the src/ directory:"
-    - ls -l src/
   artifacts:
     when: always
     paths:
@@ -32,7 +26,6 @@ coverage_check:
   dependencies:
     - test
   script:
-    - apt-get update && apt-get install -y python3-lxml
     - echo "Current directory:"
     - pwd
     - echo "Listing files in the current directory:"
@@ -40,15 +33,7 @@ coverage_check:
     - echo "Parsing coverage report..."
     - |
       if [ -f coverage.xml ]; then
-        TOTAL_LINES=$(python3 -c "import sys; from lxml import etree; tree = etree.parse('coverage.xml'); metrics = tree.getroot().find('packages').find('package').find('classes').findall('class'); total = sum(int(metric.attrib['lines-valid']) for metric in metrics); print(total)")
-        COVERED_LINES=$(python3 -c "import sys; from lxml import etree; tree = etree.parse('coverage.xml'); metrics = tree.getroot().find('packages').find('package').find('classes').findall('class'); covered = sum(int(metric.attrib['lines-covered']) for metric in metrics); print(covered)")
-        if [ "$TOTAL_LINES" -eq 0 ]; then
-          echo "No lines found in coverage report. Failing pipeline."
-          exit 1
-        fi
-        COVERAGE_PERCENT=$(python3 -c "print(int(($COVERED_LINES / $TOTAL_LINES) * 100))")
-        echo "Total Lines: $TOTAL_LINES"
-        echo "Covered Lines: $COVERED_LINES"
+        COVERAGE_PERCENT=$(python3 -c "import sys; import xml.etree.ElementTree as ET; tree = ET.parse('coverage.xml'); root = tree.getroot(); line_rate = float(root.attrib['line-rate']); print(int(line_rate * 100))")
         echo "Coverage is ${COVERAGE_PERCENT}%"
         if [ "$COVERAGE_PERCENT" -lt 60 ]; then
           echo "Coverage below 60%! Failing pipeline."
