@@ -1,350 +1,440 @@
 # API Documentation
 
-This document provides detailed information about the API endpoints for managing posts, comments, and likes within communities. It serves as a reference for developers interacting with the backend services.
+This document provides detailed information about the API endpoints for managing posts, comments, likes, chats, matches, users, and geolocation within communities. It serves as a reference for developers interacting with the backend services.
 
 ---
 
 ## Table of Contents
 
-- [Posts](#posts)
-    - [Get a Post](#get-a-post)
-    - [Create a Post](#create-a-post)
-    - [Update a Post](#update-a-post)
-    - [Delete a Post](#delete-a-post)
-- [Comments](#comments)
-    - [Get Comments for a Post](#get-comments-for-a-post)
-    - [Get a Comment by ID](#get-a-comment-by-id)
-    - [Create a Comment](#create-a-comment)
-    - [Delete a Comment](#delete-a-comment)
-- [Likes](#likes)
-    - [Get Likes for a Post](#get-likes-for-a-post)
-    - [Get Likes for a Comment](#get-likes-for-a-comment)
-    - [Like a Post](#like-a-post)
-    - [Unlike a Post](#unlike-a-post)
-    - [Like a Comment](#like-a-comment)
-    - [Unlike a Comment](#unlike-a-comment)
-- [Error Handling](#error-handling)
-- [Data Models (Summary)](#data-models-summary)
-    - [Post](#post)
-    - [Comment](#comment)
-    - [Like](#like)
-- [Notes](#notes)
+- [Post Endpoints](#post-endpoints)
+  - [Get Post](#get-post)
+  - [Create Post](#create-post)
+  - [Update Post](#update-post)
+  - [Delete Post](#delete-post)
+  - [Join Community](#join-community)
+- [Comment Endpoints](#comment-endpoints)
+  - [Get Post Comments](#get-post-comments)
+  - [Get Comment by ID](#get-comment-by-id)
+  - [Create Comment](#create-comment)
+  - [Delete Comment](#delete-comment)
+- [Community Endpoints](#community-endpoints)
+  - [Create Community](#create-community)
+  - [Get Community by ID](#get-community-by-id)
+  - [Update Community](#update-community)
+- [Like Endpoints](#like-endpoints)
+  - [Get Post Likes](#get-post-likes)
+  - [Get Comment Likes](#get-comment-likes)
+  - [Like Post](#like-post)
+  - [Unlike Post](#unlike-post)
+  - [Like Comment](#like-comment)
+  - [Unlike Comment](#unlike-comment)
+- [Chat Endpoints](#chat-endpoints)
+  - [Create Chat](#create-chat)
+  - [Get Chat](#get-chat)
+  - [Send Message](#send-message)
+  - [Get Messages](#get-messages)
+  - [Get and Mark Messages as Seen](#get-and-mark-messages-as-seen)
+  - [Edit Message](#edit-message)
+  - [Delete Message](#delete-message)
+  - [Create Community Chat](#create-community-chat)
+- [Matching Endpoints](#matching-endpoints)
+  - [Get Potential Matches](#get-potential-matches)
+  - [Swipe Right](#swipe-right)
+  - [Swipe Left](#swipe-left)
+  - [Check If Matched](#check-if-matched)
+  - [Get Match List](#get-match-list)
+  - [Block Match](#block-match)
+  - [Remove Match](#remove-match)
+- [User Endpoints](#user-endpoints)
+  - [Register User](#register-user)
+  - [Login User](#login-user)
+  - [Update Minimum Tags Required](#update-minimum-tags-required)
+  - [Update User](#update-user)
+  - [Change Password](#change-password)
+  - [Delete User](#delete-user)
+  - [Find Users Within Radius](#find-users-within-radius)
+- [GeoService Endpoints](#geoservice-endpoints)
+  - [Get Location by Country and Zip Code](#get-location-by-country-and-zip-code)
+  - [Get Coordinates by Country and Zip Code](#get-coordinates-by-country-and-zip-code)
 
 ---
 
-## Posts
+## Post Endpoints
 
-### Get a Post
+### Get Post
 
-- **Endpoint**: `GET /api/community/<community_id>/post/<post_id>`
-- **Description**: Retrieve a specific post by its ID within a community.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post to retrieve.
-- **Responses**:
-    - **200 OK**: Returns the post data in JSON format.
-    - **404 Not Found**: Post not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>`
+- **Methods**: GET
+- **Description**: Retrieve a post by its ID within a specific community.
 
 ---
 
-### Create a Post
+### Create Post
 
-- **Endpoint**: `POST /api/community/<community_id>/post`
-- **Description**: Create a new post within a community.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-- **Request Body** (JSON):
-    - **Required**:
-        - `title` (string): Title of the post.
-        - `content` (string): Content of the post.
-        - `author_id` (int): ID of the user creating the post.
-    - **Optional**:
-        - Additional fields as defined in the `Post` model.
-- **Responses**:
-    - **201 Created**: Post created successfully. Returns a message and the created post data.
-    - **400 Bad Request**: Invalid input data.
+- **Endpoint**: `/api/community/<community_id>/post`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Create a new post within a specific community.
 
 ---
 
-### Update a Post
+### Update Post
 
-- **Endpoint**: `PUT /api/community/<community_id>/post/<post_id>`
-- **Description**: Update an existing post.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post to update.
-- **Request Body** (JSON):
-    - **Optional**: Fields to update (e.g., `title`, `content`).
-- **Responses**:
-    - **200 OK**: Post updated successfully. Returns a message and the updated post data.
-    - **400 Bad Request**: Invalid input data.
-    - **404 Not Found**: Post not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>`
+- **Methods**: PUT
+- **Authentication**: Required
+- **Description**: Update an existing post within a specific community.
 
 ---
 
-### Delete a Post
+### Delete Post
 
-- **Endpoint**: `DELETE /api/community/<community_id>/post/<post_id>`
-- **Description**: Delete a post.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post to delete.
-- **Responses**:
-    - **200 OK**: Post deleted successfully.
-    - **404 Not Found**: Post not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>`
+- **Methods**: DELETE
+- **Authentication**: Required
+- **Description**: Delete a post within a specific community.
 
 ---
 
-## Comments
+### Join Community
 
-### Get Comments for a Post
-
-- **Endpoint**: `GET /api/community/<community_id>/post/<post_id>/comments`
-- **Description**: Retrieve all comments for a specific post.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-- **Responses**:
-    - **200 OK**: Returns a list of comments in JSON format.
-    - **404 Not Found**: Post not found.
+- **Endpoint**: `/api/community/<community_id>/member/<user_id>`
+- **Methods**: PUT
+- **Authentication**: Required
+- **Description**: Join a community as a registered user; updates the members property of the community.
 
 ---
 
-### Get a Comment by ID
+## Comment Endpoints
 
-- **Endpoint**: `GET /api/community/<community_id>/post/<post_id>/comment/<id>`
-- **Description**: Retrieve a specific comment by its ID.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-    - `id` (string): ID of the comment to retrieve.
-- **Responses**:
-    - **200 OK**: Returns the comment data in JSON format.
-    - **404 Not Found**: Comment not found.
+### Get Post Comments
+
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/comments`
+- **Methods**: GET
+- **Description**: Retrieve all comments for a specific post within a community.
 
 ---
 
-### Create a Comment
+### Get Comment by ID
 
-- **Endpoint**: `POST /api/community/<community_id>/post/<post_id>/comment`
-- **Description**: Add a new comment to a post.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-- **Request Body** (JSON):
-    - **Required**:
-        - `content` (string): Content of the comment.
-        - `user_id` (int): ID of the user making the comment.
-    - **Optional**:
-        - `reply_to` (int): ID of the parent comment (for replies).
-- **Responses**:
-    - **201 Created**: Comment created successfully. Returns a message and the created comment data.
-    - **400 Bad Request**: Invalid input data.
-    - **404 Not Found**:
-        - Post not found.
-        - Parent comment not found (if `reply_to` is provided).
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/comment/<id>`
+- **Methods**: GET
+- **Description**: Retrieve a specific comment by its ID within a post.
 
 ---
 
-### Delete a Comment
+### Create Comment
 
-- **Endpoint**: `DELETE /api/community/<community_id>/post/<post_id>/comment/<id>`
-- **Description**: Delete a comment.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-    - `id` (string): ID of the comment to delete.
-- **Responses**:
-    - **200 OK**: Comment deleted successfully.
-    - **404 Not Found**: Comment not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/comment`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Create a new comment on a post within a community.
 
 ---
 
-## Likes
+### Delete Comment
 
-### Get Likes for a Post
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/comment/<id>`
+- **Methods**: DELETE
+- **Authentication**: Required
+- **Description**: Delete a comment within a post.
 
-- **Endpoint**: `GET /api/community/<community_id>/post/<post_id>/likes`
+---
+
+## Community Endpoints
+
+### Create Community
+
+- **Endpoint**: `/api/community/create`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Create a new community.
+
+---
+
+### Get Community by ID
+
+- **Endpoint**: `/api/community/<community_id>`
+- **Methods**: GET
+- **Description**: Retrieve a community by its ID.
+
+---
+
+### Update Community
+
+- **Endpoint**: `/api/community/<community_id>`
+- **Methods**: PUT
+- **Authentication**: Required
+- **Description**: Update a community's information.
+
+---
+
+## Like Endpoints
+
+### Get Post Likes
+
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/likes`
+- **Methods**: GET
 - **Description**: Retrieve all likes for a specific post.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-- **Responses**:
-    - **200 OK**: Returns a list of likes in JSON format.
-    - **404 Not Found**: Post not found.
 
 ---
 
-### Get Likes for a Comment
+### Get Comment Likes
 
-- **Endpoint**: `GET /api/community/<community_id>/post/<post_id>/comment/<comment_id>/likes`
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/comment/<comment_id>/likes`
+- **Methods**: GET
 - **Description**: Retrieve all likes for a specific comment.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-    - `comment_id` (string): ID of the comment.
-- **Responses**:
-    - **200 OK**: Returns a list of likes in JSON format.
-    - **404 Not Found**: Comment not found.
 
 ---
 
-### Like a Post
+### Like Post
 
-- **Endpoint**: `POST /api/community/<community_id>/post/<post_id>/like`
-- **Description**: Like a post.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-- **Request Body** (JSON):
-    - **Required**:
-        - `user_id` (string): ID of the user liking the post.
-- **Responses**:
-    - **200 OK**: Post liked successfully.
-    - **400 Bad Request**: Invalid input data.
-    - **404 Not Found**: Post not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/like`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Like a post within a community.
 
 ---
 
-### Unlike a Post
+### Unlike Post
 
-- **Endpoint**: `POST /api/community/<community_id>/post/<post_id>/unlike`
-- **Description**: Remove a like from a post.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-- **Request Body** (JSON):
-    - **Required**:
-        - `user_id` (string): ID of the user unliking the post.
-- **Responses**:
-    - **200 OK**: Post unliked successfully.
-    - **400 Bad Request**: Invalid input data.
-    - **404 Not Found**: Like not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/unlike`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Unlike a post within a community.
 
 ---
 
-### Like a Comment
+### Like Comment
 
-- **Endpoint**: `POST /api/community/<community_id>/post/<post_id>/comment/<comment_id>/like`
-- **Description**: Like a comment.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-    - `comment_id` (string): ID of the comment.
-- **Request Body** (JSON):
-    - **Required**:
-        - `user_id` (string): ID of the user liking the comment.
-- **Responses**:
-    - **200 OK**: Comment liked successfully.
-    - **400 Bad Request**: Invalid input data.
-    - **404 Not Found**: Comment not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/comment/<comment_id>/like`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Like a comment within a post.
 
 ---
 
-### Unlike a Comment
+### Unlike Comment
 
-- **Endpoint**: `POST /api/community/<community_id>/post/<post_id>/comment/<comment_id>/unlike`
-- **Description**: Remove a like from a comment.
-- **Path Parameters**:
-    - `community_id` (string): ID of the community.
-    - `post_id` (string): ID of the post.
-    - `comment_id` (string): ID of the comment.
-- **Request Body** (JSON):
-    - **Required**:
-        - `user_id` (string): ID of the user unliking the comment.
-- **Responses**:
-    - **200 OK**: Comment unliked successfully.
-    - **400 Bad Request**: Invalid input data.
-    - **404 Not Found**: Like not found.
+- **Endpoint**: `/api/community/<community_id>/post/<post_id>/comment/<comment_id>/unlike`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Unlike a comment within a post.
 
 ---
 
-## Error Handling
+## Chat Endpoints
 
-- **400 Bad Request**: 
-- - The request was invalid or cannot be served. An error message explaining the reason is returned.
-- **404 Not Found**: 
-- - The requested resource could not be found. This applies to posts, comments, and likes that do not exist.
-- **ValueError Exceptions**: 
-- - Returned as a 400 Bad Request with the exception message.
+### Create Chat
 
----
-
-## Data Models (Summary)
-
-### Post
-
-```python
-class Post:
-    def __init__(
-        self,
-        id: str or None,
-        community_id: int,
-        title: str,
-        content: str,
-        author: int,
-        created_at: datetime = None,
-        updated_at: datetime = None
-    ):
-        ...
-```
-
-- **Fields**:
-    - `id` (string): Unique identifier.
-    - `community_id` (int): ID of the community the post belongs to.
-    - `title` (string): Title of the post.
-    - `content` (string): Content of the post.
-    - `author_id` (int): ID of the user who created the post.
-    - `created_at` (datetime): Timestamp of creation.
-    - `updated_at` (datetime): Timestamp of last update.
-
-### Comment
-
-```python
-class Comment:
-    def __init__(
-        self,
-        id: str or None,
-        content: str,
-        user_id: int,
-        post_id: int or None,
-        reply_to: int or None,
-        created_at: datetime or None
-    ):
-        ...
-```
-
-- **Fields**:
-    - `id` (string): Unique identifier.
-    - `content` (string): Content of the comment.
-    - `user_id` (int): ID of the user who made the comment.
-    - `post_id` (int or None): ID of the post the comment belongs to.
-    - `reply_to` (int or None): ID of the parent comment (for replies).
-    - `created_at` (datetime): Timestamp of creation.
-    - `replies` (list of `Comment`): List of replies to the comment.
-
-### Like
-
-```python
-class Like:
-    def __init__(
-        self,
-        id: str or None,
-        user_id: str,
-        post_id: str or None,
-        comment_id: str or None,
-        created_at: datetime or None
-    ):
-        ...
-```
-
-- **Fields**:
-    - `id` (string): Unique identifier.
-    - `user_id` (string): ID of the user who liked.
-    - `post_id` (string or None): ID of the post liked.
-    - `comment_id` (string or None): ID of the comment liked.
-    - `created_at` (datetime): Timestamp of when the like was made.
+- **Endpoint**: `/api/<sender_id>/chat/<receiver_id>`
+- **Methods**: POST
+- **Description**: Create a chat between two matched users and return the chat.
 
 ---
 
-This documentation aims to provide a clear and concise reference for developers interacting with the API endpoints for posts, comments, and likes within communities. Please ensure to adhere to the required request and response formats to facilitate seamless integration.
+### Get Chat
+
+- **Endpoint**: `/api/chat/<chat_id>`
+- **Methods**: GET
+- **Description**: Retrieve a chat between two users by chat ID.
+
+---
+
+### Send Message
+
+- **Endpoint**: `/api/chat/<chat_id>/messages`
+- **Methods**: POST
+- **Description**: Send a message from the sender to the receiver within a chat.
+
+---
+
+### Get Messages
+
+- **Endpoint**: `/api/chat/<chat_id>/messages`
+- **Methods**: GET
+- **Description**: Retrieve all messages from a chat.
+
+---
+
+### Get and Mark Messages as Seen
+
+- **Endpoint**: `/api/chat/<chat_id>/<user_id>/messages/seen`
+- **Methods**: GET
+- **Description**: Retrieve messages from a chat and mark them as seen by the user.
+
+---
+
+### Edit Message
+
+- **Endpoint**: `/api/chat/<chat_id>/message/<message_id>`
+- **Methods**: PATCH
+- **Description**: Edit the content of a message in a chat.
+
+---
+
+### Delete Message
+
+- **Endpoint**: `/api/chat/<chat_id>/message/<message_id>`
+- **Methods**: DELETE
+- **Description**: Delete a message from a chat by message ID.
+
+---
+
+### Create Community Chat
+
+- **Endpoint**: `/api/<sender_id>/chat/<receiver_id>/community/<community_id>`
+- **Methods**: POST
+- **Description**: Create a chat between two community members without a match requirement.
+
+---
+
+## Matching Endpoints
+
+### Get Potential Matches
+
+- **Endpoint**: `/api/matches/<user_id>`
+- **Methods**: GET
+- **Authentication**: Required
+- **Description**: Get potential matches for a user.
+
+---
+
+### Swipe Right
+
+- **Endpoint**: `/api/matches/<user_id>/swipe-right/<target_id>`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Express interest by swiping right on another user.
+
+---
+
+### Swipe Left
+
+- **Endpoint**: `/api/matches/<user_id>/swipe-left/<target_id>`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Dismiss a user by swiping left.
+
+---
+
+### Check If Matched
+
+- **Endpoint**: `/api/matches/<user_id>/check/<target_id>`
+- **Methods**: GET
+- **Authentication**: Required
+- **Description**: Check if two users have matched.
+
+---
+
+### Get Match List
+
+- **Endpoint**: `/api/matches/<user_id>/list`
+- **Methods**: GET
+- **Authentication**: Required
+- **Description**: Get the list of matches for a user.
+
+---
+
+### Block Match
+
+- **Endpoint**: `/api/matches/<user_id>/block/<target_id>`
+- **Methods**: POST
+- **Authentication**: Required
+- **Description**: Block a matched user.
+
+---
+
+### Remove Match
+
+- **Endpoint**: `/api/matches/<user_id>/remove/<target_id>`
+- **Methods**: DELETE
+- **Authentication**: Required
+- **Description**: Remove a match.
+
+---
+
+## User Endpoints
+
+### Register User
+
+- **Endpoint**: `/api/users/register`
+- **Methods**: POST
+- **Description**: Register a new user.
+
+---
+
+### Login User
+
+- **Endpoint**: `/api/users/login`
+- **Methods**: POST
+- **Description**: Authenticate a user and provide a JWT token.
+
+---
+
+### Update Minimum Tags Required
+
+- **Endpoint**: `/api/users/<user_id>/min-tags`
+- **Methods**: PUT
+- **Authentication**: Required
+- **Description**: Update the user's minimum tags required for matching.
+
+---
+
+### Update User
+
+- **Endpoint**: `/api/users/<user_id>`
+- **Methods**: PUT
+- **Authentication**: Required
+- **Description**: Update user profile information.
+
+---
+
+### Change Password
+
+- **Endpoint**: `/api/users/change-password`
+- **Methods**: POST
+- **Description**: Change the password for a user.
+
+---
+
+### Delete User
+
+- **Endpoint**: `/api/users/<user_id>`
+- **Methods**: DELETE
+- **Authentication**: Required
+- **Description**: Delete a user account.
+
+---
+
+### Find Users Within Radius
+
+- **Endpoint**: `/api/users/<user_id>/radius`
+- **Methods**: GET
+- **Description**: Find users that are within the radius of the specified user.
+
+---
+
+## GeoService Endpoints
+
+### Get Location by Country and Zip Code
+
+- **Endpoint**: `/api/geo/location`
+- **Methods**: GET
+- **Description**: Fetch locations based on country and/or postal code.
+- **Query Parameters**:
+  - `country`: Country code (ISO 3166-1 alpha-2).
+  - `postal_code`: Postal code.
+
+---
+
+### Get Coordinates by Country and Zip Code
+
+- **Endpoint**: `/api/geo/coordinates`
+- **Methods**: GET
+- **Description**: Fetch the coordinates (latitude and longitude) based on the country and postal code.
+- **Query Parameters**:
+  - `country`: Country code (ISO 3166-1 alpha-2).
+  - `postal_code`: Postal code.
+
+---

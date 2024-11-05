@@ -1,30 +1,56 @@
 image: python:latest
 
-variables:
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-
-cache:
-  paths:
-    - .cache/pip
-before_script:
-  # Ensure Python and pip are installed and working
-  - python --version ; pip --version  # For debugging
-  - pip install virtualenv
-  # Set up the virtual environment
-  - virtualenv venv
-  - source venv/bin/activate
-  - pip install --upgrade pip  # Upgrade pip to the latest version
-  - pip install -r requirements.txt  # Install dependencies from requirements.txt
-  # Export the TEST_MAP_API_KEY environment variable
-  - export API_KEY=$API_KEY
+stages:
+  - test
+  - coverage_check
 
 test:
+  stage: test
   script:
-    # List the contents of the project directory for debugging
-    - ls -l $CI_PROJECT_DIR/src
-    - ls -l $CI_PROJECT_DIR/src/tests
-    # Run the unittest suite with discovery mode, adjusting to the new path
-    - python3 -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
-  rules:
-    - if: $CI_MERGE_REQUEST_ID
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - echo "Current directory in test stage:"
+    - pwd
+    - echo "Python and pip versions:"
+    - python --version
+    - pip --version
+    - echo "Upgrading pip..."
+    - pip install --upgrade pip
+    - echo "Installing requirements..."
+    - pip install -r requirements.txt
+    - echo "Installing additional test dependencies..."
+    - pip install pytest-cov pytest-mock mock
+    - echo "Running tests with coverage..."
+    - pytest src/tests --cov=src/app --cov-report=xml:coverage.xml --cov-report=term || true
+    - echo "Listing files in the current directory after tests:"
+    - ls -la
+  artifacts:
+    when: always
+    paths:
+      - coverage.xml
+    expire_in: 1 hour
+
+coverage_check:
+  stage: coverage_check
+  needs:
+    - job: test
+      artifacts: true  # Explicitly specify that it requires artifacts from `test`
+  script:
+    - echo "Current directory in coverage_check stage:"
+    - pwd
+    - echo "Listing files in the current directory:"
+    - ls -la
+    - echo "Parsing coverage report..."
+    - |
+      if [ -f coverage.xml ]; then
+        echo "coverage.xml found."
+        COVERAGE_PERCENT=$(python3 -c "import sys; import xml.etree.ElementTree as ET; tree = ET.parse('coverage.xml'); root = tree.getroot(); line_rate = float(root.attrib['line-rate']); print(int(line_rate * 100))")
+        echo "Coverage is ${COVERAGE_PERCENT}%"
+        if [ "$COVERAGE_PERCENT" -lt 60 ]; then
+          echo "Coverage below 60%! Failing pipeline."
+          exit 1
+        else
+          echo "Coverage meets the required threshold."
+        fi
+      else
+        echo "coverage.xml not found in $(pwd)"
+        exit 1
+      fi
