@@ -7,14 +7,21 @@ stages:
 test:
   stage: test
   script:
-    - python --version ; pip --version
+    - echo "Current directory in test stage:"
+    - pwd
+    - echo "Python and pip versions:"
+    - python --version
+    - pip --version
+    - echo "Upgrading pip..."
     - pip install --upgrade pip
+    - echo "Installing requirements..."
     - pip install -r requirements.txt
+    - echo "Installing pytest-cov..."
     - pip install pytest-cov
     - echo "Running tests with coverage..."
     - pytest src/tests --cov=src/app --cov-report=xml --cov-report=term
-    - echo "Listing files in the current directory:"
-    - ls -l
+    - echo "Listing files in the current directory after tests:"
+    - ls -la
   artifacts:
     when: always
     paths:
@@ -26,13 +33,20 @@ coverage_check:
   dependencies:
     - test
   script:
-    - echo "Current directory:"
+    - echo "Current directory in coverage_check stage:"
     - pwd
     - echo "Listing files in the current directory:"
-    - ls -l
+    - ls -la
+    - echo "Listing files in the root directory:"
+    - ls -la /
+    - echo "Listing files in the build directory:"
+    - ls -la /builds
+    - echo "Listing files in the project directory:"
+    - ls -la /builds/milosptr/HUGB_24_G_2
     - echo "Parsing coverage report..."
     - |
       if [ -f coverage.xml ]; then
+        echo "coverage.xml found."
         COVERAGE_PERCENT=$(python3 -c "import sys; import xml.etree.ElementTree as ET; tree = ET.parse('coverage.xml'); root = tree.getroot(); line_rate = float(root.attrib['line-rate']); print(int(line_rate * 100))")
         echo "Coverage is ${COVERAGE_PERCENT}%"
         if [ "$COVERAGE_PERCENT" -lt 60 ]; then
@@ -42,7 +56,7 @@ coverage_check:
           echo "Coverage meets the required threshold."
         fi
       else
-        echo "coverage.xml not found"
+        echo "coverage.xml not found in $(pwd)"
         exit 1
       fi
   rules:
