@@ -11,10 +11,12 @@ test:
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - pip install pytest coverage
+    - echo "Coverage.py version:"
+    - coverage --version
     - echo "Running tests with coverage..."
     - coverage run --source=src/app -m pytest src/tests -v
     - coverage report
-    - coverage json -o coverage.json
+    - coverage xml -o coverage.xml
     - echo "Listing files in the current directory:"
     - ls -l
     - echo "Listing files in the src/ directory:"
@@ -22,7 +24,7 @@ test:
   artifacts:
     when: always
     paths:
-      - coverage.json
+      - coverage.xml
     expire_in: 1 hour
 
 coverage_check:
@@ -30,21 +32,21 @@ coverage_check:
   dependencies:
     - test
   script:
-    - apt-get update && apt-get install -y jq
+    - apt-get update && apt-get install -y python3-lxml
     - echo "Current directory:"
     - pwd
     - echo "Listing files in the current directory:"
     - ls -l
     - echo "Parsing coverage report..."
     - |
-      if [ -f coverage.json ]; then
-        TOTAL_LINES=$(jq '.totals.n_statements' coverage.json)
-        COVERED_LINES=$(jq '.totals.n_executed' coverage.json)
+      if [ -f coverage.xml ]; then
+        TOTAL_LINES=$(python3 -c "import sys; from lxml import etree; tree = etree.parse('coverage.xml'); metrics = tree.getroot().find('packages').find('package').find('classes').findall('class'); total = sum(int(metric.attrib['lines-valid']) for metric in metrics); print(total)")
+        COVERED_LINES=$(python3 -c "import sys; from lxml import etree; tree = etree.parse('coverage.xml'); metrics = tree.getroot().find('packages').find('package').find('classes').findall('class'); covered = sum(int(metric.attrib['lines-covered']) for metric in metrics); print(covered)")
         if [ "$TOTAL_LINES" -eq 0 ]; then
           echo "No lines found in coverage report. Failing pipeline."
           exit 1
         fi
-        COVERAGE_PERCENT=$(awk "BEGIN { printf \"%.0f\", ($COVERED_LINES / $TOTAL_LINES) * 100 }")
+        COVERAGE_PERCENT=$(python3 -c "print(int(($COVERED_LINES / $TOTAL_LINES) * 100))")
         echo "Total Lines: $TOTAL_LINES"
         echo "Covered Lines: $COVERED_LINES"
         echo "Coverage is ${COVERAGE_PERCENT}%"
@@ -55,7 +57,7 @@ coverage_check:
           echo "Coverage meets the required threshold."
         fi
       else
-        echo "coverage.json not found"
+        echo "coverage.xml not found"
         exit 1
       fi
   rules:
