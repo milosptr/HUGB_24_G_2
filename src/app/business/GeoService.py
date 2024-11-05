@@ -87,9 +87,8 @@ class GeoService:
         tuple: A tuple containing latitude, longitude, and radius (in km).
         """
         location_data = self.get_location_by_country_zip(country, postal_code)
-
         # Assuming 'results' list contains at least two elements
-        if 'results' not in location_data or len(location_data['results']) < 2:
+        if 'results' not in location_data:
             raise GeoServiceError(
                 f"No location found for country: {country} and postal code: {postal_code}"
             )
