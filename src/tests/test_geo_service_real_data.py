@@ -28,7 +28,7 @@ class TestGeoServiceRealData(BaseTest):
                     f"No matches found for country: {country} and postal code: {postal_code}"
                 )
         except GeoServiceError as e:
-            # If the error is "no matches found", treat it as expected behavior for the tests
+            # If the error is "no matches found", treat it as expected behavior for the test
             if "No matches found" in str(e):
                 print(
                     f"Expected no matches for country: {country} and postal code: {postal_code}"
