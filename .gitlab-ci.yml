@@ -12,11 +12,13 @@ test:
     - pip install -r requirements.txt
     - pip install pytest coverage
     - echo "Running tests with coverage..."
-    - coverage run -m pytest src/tests -v
+    - coverage run --source=src/app -m pytest src/tests -v
     - coverage report
     - coverage json -o coverage.json
     - echo "Listing files in the current directory:"
     - ls -l
+    - echo "Listing files in the src/ directory:"
+    - ls -l src/
   artifacts:
     when: always
     paths:
@@ -36,8 +38,8 @@ coverage_check:
     - echo "Parsing coverage report..."
     - |
       if [ -f coverage.json ]; then
-        TOTAL_LINES=$(jq '.totals.num_statements' coverage.json)
-        COVERED_LINES=$(jq '.totals.num_covered' coverage.json)
+        TOTAL_LINES=$(jq '.totals.n_statements' coverage.json)
+        COVERED_LINES=$(jq '.totals.n_executed' coverage.json)
         if [ "$TOTAL_LINES" -eq 0 ]; then
           echo "No lines found in coverage report. Failing pipeline."
           exit 1
