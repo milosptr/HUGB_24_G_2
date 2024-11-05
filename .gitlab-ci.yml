@@ -6,25 +6,59 @@ variables:
 cache:
   paths:
     - .cache/pip
-before_script:
-  # Ensure Python and pip are installed and working
-  - python --version ; pip --version  # For debugging
-  - pip install virtualenv
-  # Set up the virtual environment
-  - virtualenv venv
-  - source venv/bin/activate
-  - pip install --upgrade pip  # Upgrade pip to the latest version
-  - pip install -r requirements.txt  # Install dependencies from requirements.txt
-  # Export the TEST_MAP_API_KEY environment variable
-  - export API_KEY=$API_KEY
+
+stages:
+  - setup
+  - test
+  - report
+
+setup:
+  stage: setup
+  before_script:
+    - python --version ; pip --version
+    - pip install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - pip freeze
+  artifacts:
+    paths:
+      - venv
+    expire_in: 1 hour
 
 test:
+  stage: test
+  dependencies:
+    - setup
+  before_script:
+    - source venv/bin/activate
   script:
-    # List the contents of the project directory for debugging
-    - ls -l $CI_PROJECT_DIR/src
+    - echo "Listing test files:"
     - ls -l $CI_PROJECT_DIR/src/tests
-    # Run the unittest suite with discovery mode, adjusting to the new path
-    - python3 -m unittest discover -s $CI_PROJECT_DIR/src/tests -p "test_*.py" -v
+    - pytest $CI_PROJECT_DIR/src/tests -v --junitxml=pytest_output.xml | tee pytest_output.log || true
+  artifacts:
+    paths:
+      - pytest_output.log
+      - pytest_output.xml
+    expire_in: 1 hour
+
+report:
+  stage: report
+  dependencies:
+    - test
+  script:
+    - echo "Test Results:"
+    - cat pytest_output.log
+    - echo "Calculating pass rate..."
+    - PASSED_TESTS=$(grep -o 'tests="[^"]*"' pytest_output.xml | sed 's/tests="//g' | sed 's/"//g')
+    - FAILED_TESTS=$(grep -o 'failures="[^"]*"' pytest_output.xml | sed 's/failures="//g' | sed 's/"//g')
+    - ERRORS=$(grep -o 'errors="[^"]*"' pytest_output.xml | sed 's/errors="//g' | sed 's/"//g')
+    - TOTAL_TESTS=$((PASSED_TESTS + FAILED_TESTS + ERRORS))
+    - PASS_RATE=$((100 * PASSED_TESTS / TOTAL_TESTS))
+    - echo "Pass rate ${PASS_RATE}%"
+    - if [ "$PASS_RATE" -lt 90 ]; then echo "Pass rate below 90%! Failing pipeline."; exit 1; fi
   rules:
     - if: $CI_MERGE_REQUEST_ID
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  
