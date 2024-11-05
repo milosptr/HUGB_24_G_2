@@ -30,8 +30,9 @@ test:
 
 coverage_check:
   stage: coverage_check
-  dependencies:
-    - test
+  needs:
+    - job: test
+      artifacts: true  # Explicitly specify that it requires artifacts from `test`
   script:
     - echo "Current directory in coverage_check stage:"
     - pwd
@@ -53,5 +54,3 @@ coverage_check:
         echo "coverage.xml not found in $(pwd)"
         exit 1
       fi
-  rules:
-    - if: $CI_MERGE_REQUEST_ID
