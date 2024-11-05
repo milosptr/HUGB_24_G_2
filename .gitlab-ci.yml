@@ -23,9 +23,8 @@ test:
 
 coverage_check:
   stage: coverage_check
-  needs:
-    - job: test
-      artifacts: true
+  dependencies:
+    - test
   script:
     - apt-get update && apt-get install -y jq
     - echo "Parsing coverage report..."
