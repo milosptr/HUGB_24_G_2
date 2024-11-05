@@ -15,6 +15,8 @@ test:
     - coverage run -m pytest src/tests -v
     - coverage report
     - coverage json -o coverage.json
+    - echo "Listing files in the current directory:"
+    - ls -l
   artifacts:
     when: always
     paths:
@@ -27,6 +29,10 @@ coverage_check:
     - test
   script:
     - apt-get update && apt-get install -y jq
+    - echo "Current directory:"
+    - pwd
+    - echo "Listing files in the current directory:"
+    - ls -l
     - echo "Parsing coverage report..."
     - |
       if [ -f coverage.json ]; then
