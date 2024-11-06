@@ -37,7 +37,7 @@ class TestMatchService(BaseTest):
 
     # Example of how we could find potential matches using the 'radius' with GeoApify
     def test_find_potential_matches_within_radius(self):
-        """Test finding potential matches that are within a 50km radius successfully."""
+        """Test finding potential matches that are within a 50km radius successfully"""
         user = self.register_user()
 
         # Ensure we were successful in registering the user
