@@ -1,8 +1,8 @@
-import unittest
 import sys
 import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
 
+import unittest
 from src.app import app  # Import your Flask app here
 from src.app.business.MatchService import MatchService
 from src.app.business.DataService import DataService
@@ -37,10 +37,11 @@ class TestMatchService(BaseTest):
 
     # Example of how we could find potential matches using the 'radius' with GeoApify
     def test_find_potential_matches_within_radius(self):
-        """Test finding potential matches that are within a 50km radius successfully."""
+        """Test finding potential matches that are within a 50km radius successfully"""
         user = self.register_user()
 
-        self.assertEqual(user.status_code, 201) # Ensure we were successful
+        # Ensure we were successful in registering the user
+        self.assertEqual(user.status_code, 201)
 
         user_id = user.get_json()["user"]["id"]
         user_email = user.get_json()["user"]["email"]
@@ -50,6 +51,7 @@ class TestMatchService(BaseTest):
             "/api/users/login",
             json={"email": user_email, "password": "strongpassword123"},
         )
+
         # Set coordinates on the user profile
         user_object = user.get_json()
         user_country = user_object["user"]["country"]
@@ -65,35 +67,56 @@ class TestMatchService(BaseTest):
         self.assertEqual(geometry_response.status_code, 200) # Test if the response was successful
 
         updated_user_data = {
-            "latitude": geometry_response.get_json()['coordinates']['latitude'], 
+            "latitude": geometry_response.get_json()['coordinates']['latitude'],
             "longitude": geometry_response.get_json()['coordinates']["longitude"]
         }
 
         # Update the user profile
         update_response = self.app.put(f"/api/users/{user_id}", json=updated_user_data)
-        # Finally ensure the update was successful
+        # Ensure the update was successful
         self.assertEqual(update_response.status_code, 200)
 
-        # Now create a couple of users using the same latitude and longitude for easy comparison
-        for _ in range(0, 5):
-            creation_response = self.register_user(updated_user_data)
-            self.assertEqual(creation_response.status_code, 201)
+        # Define coordinates for new users with different distances to the original user
+        users_coordinates = [
+            {"latitude": updated_user_data["latitude"], "longitude": updated_user_data["longitude"]},  # Same location (within radius)
+            {"latitude": updated_user_data["latitude"] + 0.1, "longitude": updated_user_data["longitude"] + 0.1},  # Within 50km radius
+            {"latitude": updated_user_data["latitude"] + 0.5, "longitude": updated_user_data["longitude"] + 0.5},  # Outside 50km radius
+            {"latitude": updated_user_data["latitude"] + 0.3, "longitude": updated_user_data["longitude"] + 0.3},  # Within 50km radius
+            {"latitude": updated_user_data["latitude"] + 1.0, "longitude": updated_user_data["longitude"] + 1.0}   # Definitely outside 50km radius
+        ]
+        
+        # Track users expected to be within the radius
+        user_ids_within_radius = []
 
+        # Register new users with specified coordinates
+        for coord in users_coordinates:
+            creation_response = self.register_user(coord)
+            self.assertEqual(creation_response.status_code, 201)
+            new_user_id = creation_response.get_json()["user"]["id"]
+
+            # Add users who are within the radius (coordinates index 0, 1, and 3)
+            if coord == users_coordinates[0] or coord == users_coordinates[1] or coord == users_coordinates[3]:
+                user_ids_within_radius.append(new_user_id)
+
+        # Get users within a 50km radius
         radius_response = self.app.get(f"/api/users/{user_id}/radius")
         self.assertEqual(radius_response.status_code, 200)
 
         users_within_data = radius_response.get_json()['users']
-        # Assert that there are 5 users within the radius
-        self.assertEqual(len(users_within_data), 5)
-        # Optionally, check each user has the expected latitude and longitude
+
+        # Assert that the correct number of users are within the radius (should be 3)
+        self.assertEqual(len(users_within_data), 3)
+
+        # Verify that each user within the radius is expected
         for user_within_data in users_within_data:
-            self.assertEqual(user_within_data['latitude'], updated_user_data['latitude'])
-            self.assertEqual(user_within_data['longitude'], updated_user_data['longitude'])
+            self.assertIn(user_within_data['id'], user_ids_within_radius)
             MatchService.swipe_right(user_id, user_within_data['id'])  # Create a match
 
+        # Fetch matches to ensure matches have been created successfully
         response = self.app.get(f"/api/matches/{user_id}")
         self.assertEqual(response.status_code, 200)
         self.assertIsInstance(response.get_json()["matches"], list)
+
 
     def test_find_potential_matches_no_users(self):
         """Test finding no potential matches."""
