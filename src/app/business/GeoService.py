@@ -37,7 +37,7 @@ class GeoService:
 
         This method sends a request to the Geoapify API to retrieve geographic information
         filtered by country and postal code. The API returns data such as latitude, longitude,
-        and other location details.
+        and other location details..
 
         Args:
             country (str): The name or ISO code of the country to search by.
