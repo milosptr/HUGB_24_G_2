@@ -5,6 +5,7 @@ from src.app.exceptions.GeoServiceException import GeoServiceError
 
 # Load environment variables from .env file
 load_dotenv()
+#
 
 
 class GeoService:
@@ -28,8 +29,14 @@ class GeoService:
                                       If not provided, the 'API_KEY' environment variable will be used.
         """
         # Load the API key from environment variables or use the provided key
-        self.api_key = api_key or os.getenv("API_KEY")
+        self.api_key = api_key or os.getenv("MAP_API_KEY")
         self.base_url = "https://api.geoapify.com/v1/geocode/search"
+        # Fallback to a default value or raise an error if not set
+        if not api_key:
+            raise ValueError(f"MAP_API_KEY environment variable is not set {api_key[:4]}")
+
+        # Use the secret key as needed
+        print(f"Using secret key: {api_key[:4]}... (truncated for security)")
 
     def get_location_by_country_zip(self, country=None, postal_code=None) -> dict:
         """

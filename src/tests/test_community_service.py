@@ -2,7 +2,7 @@ import unittest
 import uuid
 from src.tests.base_test import BaseTest
 
-
+#
 class TestCommunityService(BaseTest):
     def setUp(self):
         super().setUp()
